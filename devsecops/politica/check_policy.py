@@ -157,6 +157,22 @@ def verifica_compose(raiz: Path, politica: dict):
                 err.append("[compose] odoo: db_name y dbfilter deben fijar la base condo_dist (no la `condo` de mvp2)")
             if re.search(r"(admin_passwd|db_password)\s*=\s*[A-Za-z0-9]{6,}", cmd):
                 err.append("[compose] odoo: contrasena literal en la configuracion generada; debe salir de /run/secrets (RNF-20)")
+    # D3: Odoo esta en la red de enlace solo para SALIR; debe escuchar unicamente en su IP fija de core (http_interface), no en 0.0.0.0,
+    # para que 8069/8072 (sin TLS) no sean alcanzables desde la red de enlace.
+    od = servicios.get("odoo") or {}
+    cmd_od = " ".join(str(x) for x in (od.get("command") or []))
+    m = re.search(r"http_interface\s*=\s*([0-9.]+)", cmd_od)
+    rod = od.get("networks") or {}
+    ip_od = str(((rod.get("core") if isinstance(rod, dict) else None) or {}).get("ipv4_address", ""))
+    sub = str((((base.get("networks") or {}).get("core") or {}).get("ipam") or {}).get("config", [{}])[0].get("subnet", ""))
+    try:
+        import ipaddress
+        ok = bool(m) and ipaddress.ip_address(m.group(1)) in ipaddress.ip_network(sub) and not ipaddress.ip_address(m.group(1)).is_unspecified
+    except ValueError:
+        ok = False
+    if not ok or m.group(1) != ip_od:
+        err.append(f"[compose] odoo: http_interface='{m.group(1) if m else ''}' debe ser la IP fija de odoo en la red core ('{ip_od}' en '{sub}'): "
+                   "con 0.0.0.0 el 8069/8072 queda visible sin TLS en la red de enlace (D3)")
     pub = [(n, p) for n, s in servicios.items() for p in ((s or {}).get("ports") or [])]
     if len(pub) != 1 or pub[0][0] != pol["unico_publicador"]:
         err.append(f"[compose] debe publicarse exactamente un puerto y ser el de {pol['unico_publicador']} (hay {len(pub)}: {[n for n, _ in pub]})")
@@ -206,8 +222,8 @@ def verifica_distribuido(raiz: Path, politica: dict):
         txt = "\n".join(l for l in cf.read_text().splitlines() if not l.lstrip().startswith("#"))
         if "tls internal" not in txt or "local_certs" not in txt:
             err.append("[proxy] el Caddyfile debe usar `tls internal` y `local_certs` (CA interna, sin CA publica)")
-        if re.findall(r"reverse_proxy\s+(?!odoo:8069)\S+", txt):
-            err.append("[proxy] reverse_proxy solo puede apuntar a odoo:8069")
+        if re.findall(r"reverse_proxy\s+(?!odoo-core:8069)\S+", txt):
+            err.append("[proxy] reverse_proxy solo puede apuntar a odoo-core:8069 (alias de Odoo en la red core)")
         if re.search(r"(^|\s)http://", txt) or re.search(r":80\b", txt):
             err.append("[proxy] el Caddyfile no debe servir HTTP plano (sin puerto 80)")
         for nombre in ("ofi.condo.local", "SAN_IP"):

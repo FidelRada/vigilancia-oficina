@@ -14,7 +14,7 @@ https://ofi.condo.local, https://localhost, https://127.0.0.1, https://{$SAN_IP:
 	# list_db sea False. Se bloquea cualquier ruta decodificada con un segmento `database` (mayusculas, //, %64, ., ;) con 403.
 	@gestor_bd path_regexp (?i)(^|/)database(/|;|$)
 	respond @gestor_bd "Gestor de bases no disponible." 403
-	reverse_proxy odoo:8069
+	reverse_proxy odoo-core:8069
 	log {
 		output file /var/log/caddy/acceso.log
 	}

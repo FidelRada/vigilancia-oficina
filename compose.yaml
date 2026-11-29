@@ -44,7 +44,7 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        printf '[options]\naddons_path = /mnt/extra-addons\nadmin_passwd = %s\ndb_host = postgres\ndb_user = odoo\ndb_password = %s\nlist_db = False\ndb_name = condo_dist\ndbfilter = ^condo_dist$$\nproxy_mode = True\nworkers = 2\nmax_cron_threads = 1\nlimit_memory_soft = 629145600\nlimit_memory_hard = 734003200\n' "$$(cat /run/secrets/odoo_admin_passwd)" "$$(cat /run/secrets/postgres_password)" > /tmp/odoo.conf
+        printf '[options]\naddons_path = /mnt/extra-addons\nadmin_passwd = %s\ndb_host = postgres\ndb_user = odoo\ndb_password = %s\nlist_db = False\ndb_name = condo_dist\ndbfilter = ^condo_dist$$\nproxy_mode = True\nhttp_interface = 10.79.2.10\nworkers = 2\nmax_cron_threads = 1\nlimit_memory_soft = 629145600\nlimit_memory_hard = 734003200\n' "$$(cat /run/secrets/odoo_admin_passwd)" "$$(cat /run/secrets/postgres_password)" > /tmp/odoo.conf
         exec odoo -c /tmp/odoo.conf
     volumes:
       - odoo_data:/var/lib/odoo
@@ -53,10 +53,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    # core: base de datos. enlace: SOLO para salir hacia el proxy de camaras (Odoo pide el clip). Ver README: decision y limites.
-    networks: [core, enlace]
+    # core: base de datos. enlace: SOLO para salir hacia el proxy de camaras (Odoo pide el clip). D3: Odoo solo ESCUCHA en su IP de core
+    # (http_interface en el odoo.conf generado), asi 8069/8072 no son alcanzables desde la red de enlace. IP fija: la usan http_interface y el healthcheck.
+    networks:
+      core:
+        ipv4_address: 10.79.2.10
+        aliases: [odoo-core]       # alias unico: el proxy no debe resolver `odoo` a la IP del enlace
+      enlace: {}
     healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8069/web/health',timeout=5)\""]
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://10.79.2.10:8069/web/health',timeout=5)\""]
       interval: 20s
       timeout: 8s
       retries: 6
