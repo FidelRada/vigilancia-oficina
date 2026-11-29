@@ -24,6 +24,7 @@ printf 'creado=%s\ncaduca=%s\n' "$(date +%F)" "$(date -d "+$DIAS days" +%F)" > s
 echo "clave del bot generada: $(wc -c < secrets/odoo_bot_api_key) caracteres; caduca $(date -d "+$DIAS days" +%F)"
 if [ -n "$COPIA" ]; then
   [ -d "$COPIA" ] || { echo "ERROR: no existe la carpeta $COPIA" >&2; exit 2; }
-  ( umask 022; cp -- secrets/odoo_bot_api_key "$COPIA/odoo_bot_api_key"; cp -- secrets/odoo_bot_api_key.meta "$COPIA/odoo_bot_api_key.meta" )
+  # install -m 0644: con cp el destino heredaba el modo 0600 del origen y el usuario del contenedor del conector no podia leer el secreto
+  install -m 0644 -- secrets/odoo_bot_api_key "$COPIA/odoo_bot_api_key"; install -m 0644 -- secrets/odoo_bot_api_key.meta "$COPIA/odoo_bot_api_key.meta"
   echo "clave copiada a $COPIA (sin imprimirla)"
 fi
