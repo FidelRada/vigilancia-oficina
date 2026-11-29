@@ -1,0 +1,55 @@
+# Reglas locales de Semgrep (T0.6, RNF-23). Versionadas aqui; sin descargar reglas externas; metricas apagadas.
+# Severidad ERROR = alta (bloquea). WARNING = media (escribe revision_humana.md). Version de las reglas: 1.
+rules:
+  - id: condo.inyeccion-de-comandos
+    languages: [python]
+    severity: ERROR
+    message: Ejecucion de comandos con shell o cadena no literal (inyeccion de comandos).
+    metadata: {version: 1, rnf: RNF-23}
+    pattern-either:
+      - patterns:
+          - pattern: os.system($X)
+          - pattern-not: os.system("...")
+      - pattern: subprocess.$F(..., shell=True, ...)
+  - id: condo.verificacion-tls-desactivada
+    languages: [python]
+    severity: ERROR
+    message: Verificacion de certificado TLS desactivada (verify=False).
+    metadata: {version: 1, rnf: RNF-23}
+    pattern: $F(..., verify=False, ...)
+  - id: condo.sql-por-concatenacion
+    languages: [python]
+    severity: ERROR
+    message: Consulta SQL armada por concatenacion o formato; usar parametros.
+    metadata: {version: 1, rnf: RNF-23}
+    pattern-either:
+      - pattern: $C.execute($A + ...)
+      - pattern: $C.execute(f"...")
+      - pattern: $C.execute("..." % ...)
+      - pattern: $C.execute("...".format(...))
+  - id: condo.sudo-sin-control
+    languages: [python]
+    severity: WARNING
+    message: Uso de sudo() que salta las reglas de acceso; justificar y acotar en revision humana.
+    metadata: {version: 1, rnf: RNF-23}
+    pattern: $X.sudo(...)
+  - id: condo.ruta-sin-auth-explicita
+    languages: [python]
+    severity: WARNING
+    message: Ruta HTTP de Odoo sin auth explicito; declarar auth y grupo.
+    metadata: {version: 1, rnf: RNF-23}
+    patterns:
+      - pattern: "@http.route(...)"
+      - pattern-not: "@http.route(..., auth=..., ...)"
+  - id: condo.secreto-en-codigo
+    languages: [python]
+    severity: WARNING
+    message: Posible secreto literal asignado en el codigo; leerlo de un archivo secreto.
+    metadata: {version: 1, rnf: RNF-23}
+    patterns:
+      - pattern-either:
+          - pattern: $V = "..."
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?i)(password|passwd|secret|api_key|token)
+      - pattern-not: $V = ""

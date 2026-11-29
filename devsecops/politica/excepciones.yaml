@@ -1,0 +1,13 @@
+# Excepciones de Trivy (T0.13, Q23). Cada excepcion: cve, imagen (referencia exacta escaneada), ambito, motivo,
+# aprobada (fecha), caducidad (<= 30 dias desde la aprobacion), aprobador (el autor; aprobacion formal, la misma
+# persona que desarrolla: se declara en LIMITES.md). Ambito permitido: imagen_base_tercero. Nunca codigo propio,
+# dependencias propias ni secretos. Vacia = sin excepciones vigentes.
+excepciones: []
+# Propuestas NO vigentes (no las lee el pipeline): requieren la aprobacion escrita del autor para pasar a `excepciones`.
+propuestas:
+  - cve: CVE-2025-68121
+    imagen: postgres:16.16-alpine
+    ambito: imagen_base_tercero
+    motivo: >-
+      Binario /usr/local/bin/gosu (Go stdlib 1.24.6) de la imagen oficial; gosu solo cambia de usuario al arrancar
+      y no hace TLS; sin vector alcanzable en la red interna sin Internet. Reescanear al caducar por si ya hay imagen corregida.

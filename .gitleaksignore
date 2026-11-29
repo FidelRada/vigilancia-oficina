@@ -1,0 +1,2 @@
+# Falsos positivos de Gitleaks v8.30.0, una huella por hallazgo y sin comodines (formato commit:archivo:regla:linea).
+# Este repo nace sin historial (copia de mvp2 c0b117f): el arbol y el historial actuales dan 0 hallazgos, asi que no hay ninguna huella vigente.

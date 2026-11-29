@@ -1,0 +1,18 @@
+# Politica que check_policy.py exige a la configuracion del repo OFICINA (T0.8). Los controles VERIFICAN la configuracion, no la operacion real.
+plazos:
+  foto_sin_confirmar_dias: 3
+  infraccion_dias: 90
+  accesos_dias: 30
+copias_max_dias: 90
+puertos_host_prohibidos: [8069, 8071, 8072, 5432, 80]   # nunca publicados en el host
+host_ip_obligatoria: 127.0.0.1     # valor POR DEFECTO del compose; en modo lan scripts/enlace.sh pone IP_OFICINA (IP concreta, nunca 0.0.0.0)
+password_min: 12
+clave_api_caducidad_max_dias: 90
+escala_tiempo: 1          # T3.9: factor de reloj acelerado; en operacion siempre 1
+grupos_requeridos: [condo_revisor, condo_administrador, condo_consulta, condo_residente]
+clip_tolera_sintetico: 0   # R-2: el clip sintetico del simulador no es un MP4; en operacion no se tolera
+# Reglas del MVP distribuido (D1)
+distribuido:
+  sin_puertos: [postgres, odoo]            # estos servicios no llevan `ports`
+  unico_publicador: proxy                  # el unico servicio que publica un puerto
+  en_enlace: [odoo, proxy]                 # los unicos servicios en la red de enlace
