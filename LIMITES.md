@@ -11,9 +11,14 @@ y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`
   cualquier equipo de la red local alcanza el login de Odoo (oficina) y la ruta `GET /clip/<id>` (cámaras). El clip exige el token de servicio y TLS;
   el login de Odoo exige usuario y contraseña. No hay segmentación de red ni lista de IP permitidas en Compose: eso es del cortafuegos del anfitrión.
 - **Cifras «de una laptop; no extrapolables al servidor del condominio».**
-- **El modo simulado no aísla.** En `ENLACE=simulado` las dos pilas comparten la red Docker `condo_dist_enlace` (no `internal`): sus contenedores
-  `odoo`, `condo_ofi_proxy`, `conector` y `condo_cam_proxy` se ven entre sí por IP y por el puerto interno del servicio (8069, 8000), sin pasar por TLS, y tienen
-  salida a Internet. En modo `lan` cada repo usa su propia red de salida (`condo_ofi_salida` / `condo_cam_salida`) y esa exposición queda dentro de cada computadora.
+- **Qué se ve en la red de enlace (modo simulado, D3).** `odoo` y `conector` están en `condo_dist_enlace` solo para SALIR hacia el otro lado, pero **no escuchan en esa red**:
+  `conector` liga su servidor a `BIND_HOST=10.78.2.10` y `odoo` a `http_interface = 10.79.2.10` (IPs fijas de sus redes `core`; los proxies los alcanzan por los alias `conector-core` y
+  `odoo-core`, así no resuelven la IP del enlace). Verificado con un contenedor auxiliar (`camaras/pruebas/distribuido/escanea_enlace.sh`: puertos 1-10000 de cada miembro): abiertos solo
+  **443** (`condo_ofi_proxy`) y **8443** (`condo_cam_proxy`). El TLS sigue siendo extremo a extremo y verificado: el conector verifica al proxy de la oficina con `ODOO_CA` y Odoo al proxy de
+  cámaras con `condo.conector_ca`; cada TLS termina en el proxy del lado que sirve. Límites: (1) la garantía es de la aplicación (a qué IP se liga), no de la red: un contenedor de la red de enlace aún
+  puede resolver el nombre `odoo` y enviar paquetes a esos contenedores; `check_policy` exige `BIND_HOST`/`http_interface` = IP fija de `core` y el escaneo de `verifica_camaras.sh` lo comprueba en vivo;
+  (2) `odoo` y `conector` conservan salida a Internet por esa red. En modo `lan` cada repo usa su propia red de salida (`condo_ofi_salida` / `condo_cam_salida`) y nada se publica salvo el proxy.
+- **Reloj, corte largo y borrado con Frigate caído (D3):** ver `camaras/LIMITES.md` (viven en el conector). Del lado de Odoo: `recibir_acceso` ajusta a la hora del servidor una `fecha_hora` más de 5 min en el futuro y rechaza (422) las de más de 30 días; el clip pedido con las cámaras caídas da 502 «Origen no disponible.» a lo sumo a los `condo.clip_timeout_s` (15 s) sin dejar a Odoo sin responder.
 - **Odoo y el conector salen por una red no interna.** Para poder llamar al otro lado, `odoo` (oficina) y `conector` (cámaras) pertenecen a la red de enlace; por eso ya
   no están en una red solo interna como en mvp2 (donde no podían salir a Internet). Mitigaciones: ninguno publica puertos, el token de clip y la clave del bot van por archivo,
   y las listas de salida deben controlarse en el cortafuegos del anfitrión (no está en este repo).

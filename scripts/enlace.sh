@@ -7,7 +7,7 @@ RAIZ="${RAIZ:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 [ -f "$RAIZ/.env" ] || { cp "$RAIZ/.env.ejemplo" "$RAIZ/.env"; echo "aviso: se creo .env desde .env.ejemplo; revisalo (ENLACE, IP_OFICINA, IP_CAMARAS)" >&2; }
 set -a; . "$RAIZ/.env"; set +a
 ENLACE="${ENLACE:-simulado}"
-ipv4() { [[ "$1" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] && [ "$1" != 0.0.0.0 ] && [[ ! "$1" =~ ^127\. ]]; }
+ipv4() { [[ "$1" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] && [ "$1" != 0.0.0.0 ] && [[ ! "$1" =~ ^127\. ]] && [[ ! "$1" =~ (^|\.)(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])(\.|$) ]]; }   # D3: cada octeto <= 255
 puerto() { [[ "$1" =~ ^[0-9]{2,5}$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
 PUERTO_CAMARAS="${PUERTO_CAMARAS:-38444}"; PUERTO_OFICINA="${PUERTO_OFICINA:-38443}"
 puerto "$PUERTO_CAMARAS" && puerto "$PUERTO_OFICINA" || { echo "ERROR: PUERTO_CAMARAS/PUERTO_OFICINA invalido" >&2; return 2; }

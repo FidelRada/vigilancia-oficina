@@ -20,8 +20,9 @@ Odoo (pide el clip) ==(2) HTTPS + token del clip==> proxy de camaras
 Redes: `condo_ofi_core` (10.79.2.0/24, interna) para Postgres y Odoo; `enlace` (externa, no interna) para `odoo` y `proxy`. Simulado: `condo_dist_enlace` (10.80.0.0/24, compartida con cámaras);
 `lan`: `condo_ofi_salida` (10.79.9.0/24).
 
-**Decisión sobre la salida de Odoo hacia cámaras:** `odoo` se conecta además a la red de enlace (forma mínima: no hace falta un proxy de salida ni publicar nada). El costo, declarado en `LIMITES.md`:
-en modo simulado `odoo` queda visible en 8069 para quien esté en `condo_dist_enlace` (solo los 4 contenedores del sistema), y `odoo` gana salida a Internet por esa red.
+**Decisión sobre la salida de Odoo hacia cámaras:** `odoo` se conecta además a la red de enlace (forma mínima: no hace falta un proxy de salida ni publicar nada), pero **escucha solo en su IP de `core`**
+(`http_interface = 10.79.2.10`): desde la red de enlace solo se alcanza el 443 de `condo_ofi_proxy`. El costo, declarado en `LIMITES.md`: `odoo` gana salida a Internet por esa red y la garantía depende de la
+aplicación, no de la red.
 
 ## Puesta en marcha (oficina primero; ver `../README.md` para el procedimiento completo)
 ```bash
