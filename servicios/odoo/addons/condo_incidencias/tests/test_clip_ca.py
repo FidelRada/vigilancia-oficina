@@ -75,7 +75,12 @@ class TestClipConectorCa(CondoHttpCase):
         plazo = ctl._Plazo(5)
         try:
             _http, https = ctl._manejadores(plazo)
-            self.assertIsNone(https._context)       # contexto por defecto de urllib: el comportamiento actual
+            # Contexto por defecto de urllib: el comportamiento actual. En el Python de Odoo 19 urllib ya crea uno por defecto
+            # (no queda en None): se comprueba que verifica certificado y nombre, no que sea None.
+            ctx = https._context
+            if ctx is not None:
+                self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                self.assertTrue(ctx.check_hostname)
         finally:
             plazo.cancela()
 
