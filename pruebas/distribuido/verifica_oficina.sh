@@ -12,7 +12,7 @@ for c in postgres odoo proxy; do
 done
 pub=$(docker ps --filter name=condo_ofi_ --format '{{.Names}} {{.Ports}}' | grep -E '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+->' | cut -d' ' -f1 | sort -u)
 [ "$pub" = condo_ofi_proxy ] && ok "solo condo_ofi_proxy publica puertos" || mal "publican puertos: ${pub:-nadie}"
-docker ps --filter name=condo_ofi_proxy --format '{{.Ports}}' | grep -q "^${BIND_OFICINA}:${PUERTO_OFICINA}->443" && ok "proxy en ${BIND_OFICINA}:${PUERTO_OFICINA}" || mal "el proxy no esta en ${BIND_OFICINA}:${PUERTO_OFICINA}"
+docker ps --filter name=condo_ofi_proxy --format '{{.Ports}}' | grep -qE "(^|, )${BIND_OFICINA}:${PUERTO_OFICINA}->443" && ok "proxy en ${BIND_OFICINA}:${PUERTO_OFICINA}" || mal "el proxy no esta en ${BIND_OFICINA}:${PUERTO_OFICINA}"
 for pt in 8069 5432 80; do
   ss -ltn | awk '{print $4}' | grep -qE "[:.]$pt$" && mal "el puerto $pt escucha en el anfitrion" || ok "puerto $pt no escucha en el anfitrion"
 done
@@ -24,7 +24,7 @@ u=os.environ["URL_CAMARAS"]+"/clip/prueba-verificacion"
 try:
     c=ssl.create_default_context(cafile=sys.argv[1]); urllib.request.urlopen(u,timeout=8,context=c); print("HTTP 200")
 except urllib.error.HTTPError as e: print("HTTP",e.code)      # 401/404 = la conexion TLS se verifico y llego al conector
-except Exception as e: print("ERROR",type(e).__name__)'
+except Exception as e: print("ERROR",type(e).__name__,type(getattr(e,"reason",e)).__name__)'
 r=$(docker exec -e URL_CAMARAS="$URL_CAMARAS" condo_ofi_odoo python3 -c "$PRUEBA" /ca/camaras_root.crt 2>&1 | tail -1)
 case "$r" in "HTTP "*) ok "Odoo verifica al proxy de camaras con su CA ($r)";; *) mal "Odoo->camaras con la CA correcta: $r";; esac
 FALSA="$(mktemp -d)"; openssl req -x509 -newkey rsa:2048 -nodes -keyout "$FALSA/k" -out "$FALSA/falsa.crt" -subj "/CN=CA falsa" -days 1 >/dev/null 2>&1
