@@ -1,0 +1,8 @@
+.env
+secrets/
+*.pyc
+__pycache__/
+.venv/
+cache/
+.pila.lock
+backups/

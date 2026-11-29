@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sin noupdate: la base `condo` ya existe y no se recrea; al actualizar el modulo el par queda declarado. Un cambio manual de estas dos zonas se pierde. -->
+    <!-- T4.1: zonas de acceso de la camara sintetica cam1; las mismas del bloque `accesos` de servicios/conector/config/reglas.yaml -->
+    <record id="zona_acc_exterior" model="condo.zona">
+        <field name="name">acceso_exterior</field><field name="camara">cam1</field><field name="tipo">acceso_exterior</field>
+        <field name="finalidad">Vigilancia de la zona de acceso del condominio (prueba sintetica)</field>
+        <field name="objetos">person,car</field>
+    </record>
+    <record id="zona_acc_interior" model="condo.zona">
+        <field name="name">acceso_interior</field><field name="camara">cam1</field><field name="tipo">acceso_interior</field>
+        <field name="finalidad">Vigilancia de la zona de acceso del condominio (prueba sintetica)</field>
+        <field name="objetos">person,car</field>
+        <field name="contigua_id" ref="zona_acc_exterior"/>
+    </record>
+    <function model="condo.zona" name="write">
+        <value eval="[ref('zona_acc_exterior')]"/>
+        <value eval="{'contigua_id': ref('zona_acc_interior')}"/>
+    </function>
+</odoo>

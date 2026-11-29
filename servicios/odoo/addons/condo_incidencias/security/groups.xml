@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_condo" model="ir.module.category">
+        <field name="name">Condominio</field>
+    </record>
+    <record id="privilegio_condo" model="res.groups.privilege">
+        <field name="name">Condominio</field>
+        <field name="category_id" ref="module_category_condo"/>
+    </record>
+
+    <record id="condo_administrador" model="res.groups">
+        <field name="name">Administrador tecnico</field>
+        <field name="privilege_id" ref="privilegio_condo"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+    <record id="condo_revisor" model="res.groups">
+        <field name="name">Revisor</field>
+        <field name="privilege_id" ref="privilegio_condo"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+    <record id="condo_consulta" model="res.groups">
+        <field name="name">Consulta / auditoria</field>
+        <field name="privilege_id" ref="privilegio_condo"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+    <record id="condo_residente" model="res.groups">
+        <field name="name">Residente</field>
+        <field name="privilege_id" ref="privilegio_condo"/>
+    </record>
+    <!-- H7: grupo tecnico SIN usuarios; protege los binarios de evidencia frente al ORM, /web/content y /web/image -->
+    <record id="condo_binario" model="res.groups">
+        <field name="name">Binarios de evidencia (tecnico, sin usuarios)</field>
+        <field name="comment">No asignar a nadie: solo el codigo con sudo() toca los binarios.</field>
+    </record>
+</odoo>

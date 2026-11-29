@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_incidencia_list" model="ir.ui.view">
+        <field name="name">condo.incidencia.list</field><field name="model">condo.incidencia</field>
+        <field name="arch" type="xml"><list decoration-danger="vencida" decoration-muted="estado == 'archivada_sin_revisar'">
+            <field name="name"/><field name="zona_id"/><field name="camara"/><field name="etiqueta"/><field name="detectado_en"/>
+            <field name="estado"/><field name="fecha_vencimiento"/><field name="vencida" column_invisible="1"/>
+        </list></field>
+    </record>
+    <record id="view_incidencia_form" model="ir.ui.view">
+        <field name="name">condo.incidencia.form</field><field name="model">condo.incidencia</field>
+        <field name="arch" type="xml"><form>
+            <header>
+                <button name="action_abrir" string="Tomar en revision" type="object" invisible="estado != 'nueva'" groups="condo_incidencias.condo_revisor"/>
+                <button name="action_confirmar" string="Confirmar" type="object" class="btn-primary" invisible="estado not in ('nueva','en_revision','escalada')" groups="condo_incidencias.condo_revisor"/>
+                <button name="action_descartar" string="Descartar" type="object" invisible="estado not in ('nueva','en_revision','escalada')" groups="condo_incidencias.condo_revisor"/>
+                <field name="estado" widget="statusbar"/>
+            </header>
+            <sheet>
+                <group>
+                    <group string="Hecho">
+                        <field name="name"/><field name="regla_id"/><field name="zona_id"/><field name="camara"/>
+                        <field name="etiqueta"/><field name="puntaje_max"/><field name="detectado_en"/><field name="inicio"/><field name="fin"/>
+                    </group>
+                    <group string="Cola">
+                        <field name="fecha_vencimiento"/><field name="fecha_escalada"/><field name="fecha_vencimiento_2"/><field name="fecha_archivo"/>
+                        <field name="revisor_id"/><field name="revisor_suplente_id"/><field name="vencida"/>
+                    </group>
+                </group>
+                <group string="Evidencia" groups="condo_incidencias.condo_revisor,condo_incidencias.condo_consulta">
+                    <field name="foto_url" widget="image_url" options="{'size': [320, 240]}" invisible="sin_foto"/>
+                    <field name="sin_foto"/><field name="motivo_sin_foto"/><field name="tiene_clip"/>
+                </group>
+                <group string="Decision">
+                    <field name="vivienda_id"/><field name="seguimiento"/><field name="motivo_descarte"/>
+                </group>
+                <notebook><page string="Transiciones"><field name="transicion_ids"><list><field name="fecha"/><field name="usuario_id"/><field name="de"/><field name="a"/></list></field></page></notebook>
+            </sheet>
+            <chatter/>
+        </form></field>
+    </record>
+    <record id="view_incidencia_search" model="ir.ui.view">
+        <field name="name">condo.incidencia.search</field><field name="model">condo.incidencia</field>
+        <field name="arch" type="xml"><search>
+            <field name="name"/><field name="zona_id"/><field name="camara"/>
+            <filter name="abiertas" string="Abiertas" domain="[('estado','in',['nueva','en_revision','escalada'])]"/>
+            <filter name="vencidas" string="Vencidas" domain="[('vencida','=',True)]"/>
+            <filter name="archivadas" string="Avisos sin atender (archivadas)" domain="[('estado','=','archivada_sin_revisar')]"/>
+            <filter name="confirmadas" string="Confirmadas" domain="[('estado','=','confirmada')]"/>
+            <group><filter name="por_estado" string="Estado" context="{'group_by':'estado'}"/></group>
+        </search></field>
+    </record>
+    <record id="action_incidencia" model="ir.actions.act_window"><field name="name">Incidencias</field><field name="res_model">condo.incidencia</field><field name="view_mode">list,form</field><field name="context">{'search_default_abiertas': 1}</field></record>
+    <record id="action_vencidas" model="ir.actions.act_window"><field name="name">Vencidas</field><field name="res_model">condo.incidencia</field><field name="view_mode">list,form</field><field name="domain">[('vencida','=',True)]</field></record>
+    <record id="action_sin_atender" model="ir.actions.act_window"><field name="name">Avisos sin atender</field><field name="res_model">condo.incidencia</field><field name="view_mode">list,form</field><field name="domain">[('estado','=','archivada_sin_revisar')]</field></record>
+</odoo>

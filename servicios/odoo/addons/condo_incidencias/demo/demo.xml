@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- T2.10: datos sinteticos; todos los correos son @example.test -->
+    <record id="demo_admin" model="res.users">
+        <field name="name">Admin Tecnico 01</field><field name="login">admin01</field><field name="email">admin01@example.test</field>
+        <field name="password">Demo-Admin-01</field><field name="notification_type">inbox</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('condo_incidencias.condo_administrador')])]"/>
+    </record>
+    <record id="demo_revisor" model="res.users">
+        <field name="name">Revisor 01</field><field name="login">revisor01</field><field name="email">revisor01@example.test</field>
+        <field name="password">Demo-Revisor-01</field><field name="notification_type">inbox</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('condo_incidencias.condo_revisor')])]"/>
+    </record>
+    <record id="demo_suplente" model="res.users">
+        <field name="name">Revisor Suplente 02</field><field name="login">suplente02</field><field name="email">suplente02@example.test</field>
+        <field name="password">Demo-Suplente-02</field><field name="notification_type">inbox</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('condo_incidencias.condo_revisor')])]"/>
+    </record>
+    <record id="demo_consulta" model="res.users">
+        <field name="name">Consulta 01</field><field name="login">consulta01</field><field name="email">consulta01@example.test</field>
+        <field name="password">Demo-Consulta-01</field><field name="notification_type">inbox</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('condo_incidencias.condo_consulta')])]"/>
+    </record>
+    <record id="demo_partner_residente" model="res.partner"><field name="name">Residente 01</field><field name="email">residente01@example.test</field></record>
+    <record id="demo_residente" model="res.users">
+        <field name="partner_id" ref="demo_partner_residente"/>
+        <field name="name">Residente 01</field><field name="login">residente01</field><field name="email">residente01@example.test</field>
+        <field name="password">Demo-Residente-01</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_portal'), ref('condo_incidencias.condo_residente')])]"/>
+    </record>
+    <record id="demo_vivienda_01" model="condo.vivienda">
+        <field name="name">Casa 01 (sintetica)</field>
+        <field name="responsable_id" ref="demo_partner_residente"/>
+        <field name="residente_ids" eval="[Command.link(ref('demo_partner_residente'))]"/>
+    </record>
+    <!-- T3.10/T3.17: "Residente 01" CON consentimiento e imagen de referencia sintetica; "Residente 02" SIN ambos (ni imagen ni identificacion) -->
+    <record id="demo_partner_residente2" model="res.partner"><field name="name">Residente 02</field><field name="email">residente02@example.test</field></record>
+    <record id="demo_consentimiento_01" model="condo.consentimiento">
+        <field name="partner_id" ref="demo_partner_residente"/>
+    </record>
+    <record id="demo_imagen_ref_01" model="condo.imagen_referencia">
+        <field name="consentimiento_id" ref="demo_consentimiento_01"/>
+        <field name="nombre">residente01-ref.bin</field>
+        <field name="datos">SU1BR0VOLVJFRkVSRU5DSUEtU0lOVEVUSUNBfHJlc2lkZW50ZTAxfGRlbW8=</field>
+    </record>
+    <record id="condo_incidencias.param_suplente" model="ir.config_parameter"><field name="value">suplente02</field></record>
+</odoo>

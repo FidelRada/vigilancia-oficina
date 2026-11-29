@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Parametros configurables sin tocar codigo (RNF-43). Plazo 1 y 2 en horas (decimales validos: 0.05 = 3 min). -->
+    <record id="param_plazo1" model="ir.config_parameter"><field name="key">condo.plazo1_horas</field><field name="value">24</field></record>
+    <record id="param_plazo2" model="ir.config_parameter"><field name="key">condo.plazo2_horas</field><field name="value">24</field></record>
+    <record id="param_suplente" model="ir.config_parameter"><field name="key">condo.revisor_suplente</field><field name="value"></field></record>
+    <record id="param_usuario_servicio" model="ir.config_parameter"><field name="key">condo.usuario_servicio</field><field name="value">bot_conector</field></record>
+    <record id="param_foto_max" model="ir.config_parameter"><field name="key">condo.foto_max_mb</field><field name="value">5</field></record>
+    <record id="param_huso" model="ir.config_parameter"><field name="key">condo.huso</field><field name="value">America/La_Paz</field></record>
+    <!-- Q14: metadatos de archivadas sin plazo; 0 = apagado -->
+    <record id="param_meta" model="ir.config_parameter"><field name="key">condo.metadatos_plazo_dias</field><field name="value">0</field></record>
+    <record id="param_foto_dias" model="ir.config_parameter"><field name="key">condo.foto_sin_confirmar_dias</field><field name="value">3</field></record>
+    <record id="param_infr_dias" model="ir.config_parameter"><field name="key">condo.infraccion_dias</field><field name="value">90</field></record>
+    <record id="param_acc_dias" model="ir.config_parameter"><field name="key">condo.accesos_dias</field><field name="value">30</field></record>
+    <record id="param_borrado_rondas" model="ir.config_parameter"><field name="key">condo.borrado_rondas_max</field><field name="value">3</field></record>
+    <!-- T3.3: URL interna del conector (red core, sin Internet) y limites del clip transmitido; el token es un secreto montado, no un parametro -->
+    <record id="param_conector_url" model="ir.config_parameter"><field name="key">condo.conector_url</field><field name="value">http://conector:8000</field></record>
+    <record id="param_clip_max" model="ir.config_parameter"><field name="key">condo.clip_max_mb</field><field name="value">25</field></record>
+    <record id="param_clip_timeout" model="ir.config_parameter"><field name="key">condo.clip_timeout_s</field><field name="value">15</field></record>
+    <!-- R-2: el clip del simulador (CLIP-SINTETICO...) NO es un MP4. En operacion debe valer 0 (check_policy.py lo exige); las pruebas e2e que copian
+         clips del simulador lo encienden por su cuenta y lo apagan al salir. Solo lo cambia el administrador del sistema. -->
+    <record id="param_clip_tolera_sintetico" model="ir.config_parameter"><field name="key">condo.clip_tolera_sintetico</field><field name="value">0</field></record>
+    <!-- T3.9: factor de escala del reloj (solo umbrales; 1 = reloj real). Debe valer 1 en operacion: check_policy.py lo exige. Lo cambia solo el administrador del sistema -->
+    <record id="param_escala_tiempo" model="ir.config_parameter"><field name="key">condo.escala_tiempo</field><field name="value">1</field></record>
+</odoo>

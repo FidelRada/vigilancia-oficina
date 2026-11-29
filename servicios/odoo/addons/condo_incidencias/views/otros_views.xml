@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_vivienda_form" model="ir.ui.view">
+        <field name="name">condo.vivienda.form</field><field name="model">condo.vivienda</field>
+        <field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="responsable_id"/><field name="residente_ids" widget="many2many_tags"/></group></sheet><chatter/></form></field>
+    </record>
+    <record id="view_vivienda_list" model="ir.ui.view">
+        <field name="name">condo.vivienda.list</field><field name="model">condo.vivienda</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="responsable_id"/></list></field>
+    </record>
+    <record id="view_acceso_list" model="ir.ui.view">
+        <field name="name">condo.registro_acceso.list</field><field name="model">condo.registro_acceso</field>
+        <field name="arch" type="xml"><list><field name="fecha_hora"/><field name="camara"/><field name="sentido"/><field name="nombre"/></list></field>
+    </record>
+    <record id="view_consent_list" model="ir.ui.view">
+        <field name="name">condo.consentimiento.list</field><field name="model">condo.consentimiento</field>
+        <field name="arch" type="xml"><list><field name="partner_id"/><field name="fecha"/><field name="alcance"/><field name="vigente"/><field name="fecha_revocacion"/><field name="usuario_revoca_id"/></list></field>
+    </record>
+    <record id="view_consent_form" model="ir.ui.view">
+        <field name="name">condo.consentimiento.form</field><field name="model">condo.consentimiento</field>
+        <field name="arch" type="xml"><form><header><button name="action_revocar" type="object" string="Revocar" invisible="not vigente" groups="condo_incidencias.condo_administrador"/></header>
+            <sheet><group><field name="partner_id"/><field name="fecha"/><field name="alcance"/><field name="vigente" readonly="1"/><field name="fecha_revocacion"/><field name="usuario_revoca_id"/>
+            <field name="imagenes_referencia" groups="condo_incidencias.condo_administrador"/></group></sheet></form></field>
+    </record>
+    <record id="view_alerta_list" model="ir.ui.view">
+        <field name="name">condo.alerta.list</field><field name="model">condo.alerta</field>
+        <field name="arch" type="xml"><list><field name="fecha"/><field name="name"/><field name="detalle"/></list></field>
+    </record>
+    <record id="view_alerta_form" model="ir.ui.view">
+        <field name="name">condo.alerta.form</field><field name="model">condo.alerta</field>
+        <field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="fecha"/><field name="detalle"/></group></sheet><chatter/></form></field>
+    </record>
+    <record id="view_bitacora_list" model="ir.ui.view">
+        <field name="name">condo.bitacora.list</field><field name="model">condo.bitacora_consulta</field>
+        <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="fecha"/><field name="usuario_id"/><field name="recurso_modelo"/><field name="recurso_id"/><field name="tipo"/><field name="resultado"/></list></field>
+    </record>
+    <record id="view_conteo_dia_list" model="ir.ui.view">
+        <field name="name">condo.acceso_conteo_dia.list</field><field name="model">condo.acceso_conteo_dia</field>
+        <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="dia"/><field name="total"/></list></field>
+    </record>
+    <record id="view_conteo_sentido_list" model="ir.ui.view">
+        <field name="name">condo.acceso_conteo_sentido.list</field><field name="model">condo.acceso_conteo_sentido</field>
+        <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="sentido"/><field name="total"/></list></field>
+    </record>
+    <record id="view_conteo_camara_list" model="ir.ui.view">
+        <field name="name">condo.acceso_conteo_camara.list</field><field name="model">condo.acceso_conteo_camara</field>
+        <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="camara"/><field name="total"/></list></field>
+    </record>
+    <record id="action_conteo_dia" model="ir.actions.act_window"><field name="name">Accesos por dia</field><field name="res_model">condo.acceso_conteo_dia</field><field name="view_mode">list</field></record>
+    <record id="action_conteo_sentido" model="ir.actions.act_window"><field name="name">Accesos por sentido</field><field name="res_model">condo.acceso_conteo_sentido</field><field name="view_mode">list</field></record>
+    <record id="action_conteo_camara" model="ir.actions.act_window"><field name="name">Accesos por camara</field><field name="res_model">condo.acceso_conteo_camara</field><field name="view_mode">list</field></record>
+    <record id="action_vivienda" model="ir.actions.act_window"><field name="name">Viviendas</field><field name="res_model">condo.vivienda</field><field name="view_mode">list,form</field></record>
+    <record id="action_acceso" model="ir.actions.act_window"><field name="name">Accesos</field><field name="res_model">condo.registro_acceso</field><field name="view_mode">list</field></record>
+    <record id="action_consent" model="ir.actions.act_window"><field name="name">Consentimientos</field><field name="res_model">condo.consentimiento</field><field name="view_mode">list,form</field></record>
+    <record id="action_alerta" model="ir.actions.act_window"><field name="name">Alertas del conector</field><field name="res_model">condo.alerta</field><field name="view_mode">list,form</field></record>
+    <record id="action_bitacora" model="ir.actions.act_window"><field name="name">Bitacora</field><field name="res_model">condo.bitacora_consulta</field><field name="view_mode">list</field></record>
+</odoo>

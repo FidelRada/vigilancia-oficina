@@ -1,0 +1,28 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+acl_zona_admin,zona admin,model_condo_zona,condo_administrador,1,1,1,1
+acl_zona_rev,zona revisor,model_condo_zona,condo_revisor,1,0,0,0
+acl_regla_admin,regla admin,model_condo_regla,condo_administrador,1,1,1,1
+acl_regla_rev,regla revisor,model_condo_regla,condo_revisor,1,0,0,0
+acl_vivienda_admin,vivienda admin,model_condo_vivienda,condo_administrador,1,1,1,1
+acl_vivienda_rev,vivienda revisor,model_condo_vivienda,condo_revisor,1,0,0,0
+acl_inc_admin,incidencia admin,model_condo_incidencia,condo_administrador,1,0,0,0
+acl_inc_rev,incidencia revisor,model_condo_incidencia,condo_revisor,1,1,0,0
+acl_inc_cons,incidencia consulta,model_condo_incidencia,condo_consulta,1,0,0,0
+acl_trans_admin,transicion admin,model_condo_incidencia_transicion,condo_administrador,1,0,0,0
+acl_trans_rev,transicion revisor,model_condo_incidencia_transicion,condo_revisor,1,0,0,0
+acl_trans_cons,transicion consulta,model_condo_incidencia_transicion,condo_consulta,1,0,0,0
+acl_evid_admin,evidencia admin,model_condo_evidencia,condo_administrador,1,0,0,0
+acl_evid_rev,evidencia revisor,model_condo_evidencia,condo_revisor,1,0,0,0
+acl_evid_cons,evidencia consulta,model_condo_evidencia,condo_consulta,1,0,0,0
+acl_acc_cons,acceso consulta,model_condo_registro_acceso,condo_consulta,1,0,0,0
+acl_acc_res,acceso residente,model_condo_registro_acceso,condo_residente,1,0,0,0
+acl_cons_admin,consentimiento admin,model_condo_consentimiento,condo_administrador,1,1,1,0
+acl_cons_res,consentimiento residente,model_condo_consentimiento,condo_residente,1,0,0,0
+acl_imgref_admin,imagen referencia admin,model_condo_imagen_referencia,condo_administrador,1,0,0,0
+acl_bit_admin,bitacora admin,model_condo_bitacora_consulta,condo_administrador,1,0,0,0
+acl_bit_cons,bitacora consulta,model_condo_bitacora_consulta,condo_consulta,1,0,0,0
+acl_orden_admin,orden admin,model_condo_orden_borrado,condo_administrador,1,0,0,0
+acl_alerta_admin,alerta admin,model_condo_alerta,condo_administrador,1,1,0,1
+acl_cnt_dia_cons,conteo dia consulta,model_condo_acceso_conteo_dia,condo_consulta,1,0,0,0
+acl_cnt_sentido_cons,conteo sentido consulta,model_condo_acceso_conteo_sentido,condo_consulta,1,0,0,0
+acl_cnt_camara_cons,conteo camara consulta,model_condo_acceso_conteo_camara,condo_consulta,1,0,0,0

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_escalar_archivar" model="ir.cron">
+        <field name="name">Condominio: escalar y archivar incidencias vencidas</field>
+        <field name="model_id" ref="model_condo_incidencia"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_escalar_y_archivar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_metadatos" model="ir.cron">
+        <field name="name">Condominio: purga de metadatos (apagada si el parametro es 0)</field>
+        <field name="model_id" ref="model_condo_incidencia"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_metadatos()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_reintenta_borrados" model="ir.cron">
+        <field name="name">Condominio: reintento de ordenes de borrado fallidas (con tope de rondas)</field>
+        <field name="model_id" ref="model_condo_orden_borrado"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_reintenta_fallidas()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_conservacion" model="ir.cron">
+        <field name="name">Condominio: conservacion (foto sin confirmar 3 dias, infraccion 90, accesos 30)</field>
+        <field name="model_id" ref="model_condo_incidencia"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_conservacion()</field>
+        <field name="interval_number">2</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

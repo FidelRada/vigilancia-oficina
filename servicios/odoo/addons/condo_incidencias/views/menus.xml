@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_condo" name="Condominio" sequence="10" groups="condo_administrador,condo_revisor,condo_consulta"/>
+    <menuitem id="menu_inc" name="Incidencias" parent="menu_condo" sequence="1" groups="condo_administrador,condo_revisor,condo_consulta"/>
+    <menuitem id="menu_inc_todas" name="Cola de revision" parent="menu_inc" action="action_incidencia" sequence="1"/>
+    <menuitem id="menu_inc_vencidas" name="Vencidas" parent="menu_inc" action="action_vencidas" sequence="2" groups="condo_administrador,condo_revisor"/>
+    <menuitem id="menu_inc_sin_atender" name="Avisos sin atender" parent="menu_inc" action="action_sin_atender" sequence="3" groups="condo_administrador,condo_revisor"/>
+    <menuitem id="menu_acc" name="Accesos" parent="menu_condo" action="action_acceso" sequence="2" groups="condo_consulta"/>
+    <menuitem id="menu_acc_dia" name="Conteo por dia" parent="menu_acc" action="action_conteo_dia" sequence="1"/>
+    <menuitem id="menu_acc_sentido" name="Conteo por sentido" parent="menu_acc" action="action_conteo_sentido" sequence="2"/>
+    <menuitem id="menu_acc_camara" name="Conteo por camara" parent="menu_acc" action="action_conteo_camara" sequence="3"/>
+    <menuitem id="menu_conf" name="Configuracion" parent="menu_condo" sequence="9" groups="condo_administrador"/>
+    <menuitem id="menu_zona" name="Zonas" parent="menu_conf" action="action_zona" sequence="1"/>
+    <menuitem id="menu_regla" name="Reglas" parent="menu_conf" action="action_regla" sequence="2"/>
+    <menuitem id="menu_viv" name="Viviendas" parent="menu_conf" action="action_vivienda" sequence="3"/>
+    <menuitem id="menu_cons" name="Consentimientos" parent="menu_conf" action="action_consent" sequence="4"/>
+    <menuitem id="menu_alerta" name="Alertas del conector" parent="menu_conf" action="action_alerta" sequence="5"/>
+    <menuitem id="menu_bit" name="Bitacora" parent="menu_conf" action="action_bitacora" sequence="6"/>
+</odoo>

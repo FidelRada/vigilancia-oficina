@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Consulta/auditoria: solo infracciones confirmadas (Anexo B); no ve archivadas sin revisar (A4) -->
+    <record id="regla_inc_consulta" model="ir.rule">
+        <field name="name">Incidencia: consulta solo confirmadas</field>
+        <field name="model_id" ref="model_condo_incidencia"/>
+        <field name="groups" eval="[Command.link(ref('condo_consulta'))]"/>
+        <field name="domain_force">[('estado', '=', 'confirmada')]</field>
+        <field name="perm_read" eval="True"/><field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/><field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="regla_evid_consulta" model="ir.rule">
+        <field name="name">Evidencia: consulta solo de confirmadas</field>
+        <field name="model_id" ref="model_condo_evidencia"/>
+        <field name="groups" eval="[Command.link(ref('condo_consulta'))]"/>
+        <field name="domain_force">[('incidencia_id.estado', '=', 'confirmada')]</field>
+    </record>
+    <record id="regla_trans_consulta" model="ir.rule">
+        <field name="name">Transicion: consulta solo de confirmadas</field>
+        <field name="model_id" ref="model_condo_incidencia_transicion"/>
+        <field name="groups" eval="[Command.link(ref('condo_consulta'))]"/>
+        <field name="domain_force">[('incidencia_id.estado', '=', 'confirmada')]</field>
+    </record>
+    <record id="regla_acc_residente" model="ir.rule">
+        <field name="name">Acceso: residente solo el propio</field>
+        <field name="model_id" ref="model_condo_registro_acceso"/>
+        <field name="groups" eval="[Command.link(ref('condo_residente'))]"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+    </record>
+    <record id="regla_cons_residente" model="ir.rule">
+        <field name="name">Consentimiento: residente solo el propio</field>
+        <field name="model_id" ref="model_condo_consentimiento"/>
+        <field name="groups" eval="[Command.link(ref('condo_residente'))]"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+    </record>
+</odoo>

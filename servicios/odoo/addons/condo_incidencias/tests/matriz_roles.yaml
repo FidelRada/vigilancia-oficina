@@ -1,0 +1,160 @@
+# T3.11: matriz de roles (Anexo B del documento, Tabla 3 del Cap. III) como datos. La recorre tests/test_matriz_roles.py.
+# Valores de una celda: "si" (la operacion se completa), "no" (se rechaza o no entrega nada), "pendiente" (la via aun no existe: T3.3,
+# se cuenta y se informa, no se aprueba), "fuera_de_odoo" (no es de Odoo: se verifica solo que Odoo no lo ofrece).
+# fuente: anexo_B = lo dice el Anexo B; implementacion = decision del modulo que el Anexo B no menciona (se declara, no se disimula).
+# Roles: admin (Administrador tecnico), revisor, consulta (Consulta/auditoria), residente (portal), bot (servicio del conector),
+# sin_rol (usuario interno sin grupo de Condominio).
+# Lector: PyYAML del contenedor de Odoo (dependencia de la imagen fijada por digest). Si faltara, la prueba FALLA (no se salta).
+version: 1
+recursos:
+  video_en_vivo:
+    fuente: anexo_B
+    nota: "Se ejerce en Frigate (perfil frigate); en Odoo no existe ruta ni modelo de video. Se verifica que Odoo no lo ofrece."
+    vias:
+      configuracion: {admin: "fuera_de_odoo", revisor: "fuera_de_odoo", consulta: "fuera_de_odoo", residente: "fuera_de_odoo", bot: "fuera_de_odoo", sin_rol: "fuera_de_odoo"}
+  foto_nueva:
+    fuente: anexo_B
+    nota: "Revisor: si (solo por el controlador con bitacora). Consulta: solo confirmadas. Admin: no. Los bytes nunca salen por ORM ni JSON-2."
+    vias:
+      orm:         {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2:       {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      controlador: {admin: "no", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  foto_confirmada:
+    fuente: anexo_B
+    vias:
+      orm:         {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2:       {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      controlador: {admin: "no", revisor: "si", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+  clip:
+    fuente: anexo_B
+    nota: "Revisor: si (por el controlador, con bitacora; antes de confirmar se transmite desde el conector sin guardarlo). Consulta: solo confirmadas. Admin, Residente, bot y sin rol: no. Medido sobre una incidencia confirmada con copia en Odoo; las nuevas, descartadas y la transmision las cubren test_clip y los e2e t33 y t34. Los bytes nunca salen por ORM ni JSON-2."
+    vias:
+      orm:         {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2:       {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      controlador: {admin: "no", revisor: "si", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+  metadatos_incidencia_nueva:
+    fuente: anexo_B
+    nota: "Consulta no ve incidencias sin confirmar; Admin y Revisor ven el metadato."
+    vias:
+      orm:   {admin: "si", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  metadatos_incidencia_confirmada:
+    fuente: anexo_B
+    vias:
+      orm:   {admin: "si", revisor: "si", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "si", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+  decidir_incidencia:
+    fuente: anexo_B
+    nota: "Solo el Revisor confirma; el bot, el cron y el admin no."
+    vias:
+      orm:   {admin: "no", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  accesos_propio:
+    fuente: anexo_B
+    nota: "Consulta: solo lectura. Residente: solo el propio (y solo con consentimiento: Fase 4). Revisor y Admin: no."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "si", residente: "si", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "si", residente: "si", bot: "no", sin_rol: "no"}
+  accesos_ajeno:
+    fuente: anexo_B
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+  accesos_conteo:
+    fuente: implementacion
+    nota: "T4.5: las tres vistas de conteo (dia, sentido, camara). Solo Consulta; sin identidad. 'si' = las tres se leen."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+  configuracion_modificar:
+    fuente: anexo_B
+    nota: "Solo el Administrador tecnico modifica zonas y reglas."
+    vias:
+      orm:   {admin: "si", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  configuracion_leer:
+    fuente: implementacion
+    nota: "DESVIO DECLARADO: el Anexo B da 'Configuracion: No' al Revisor; el modulo le deja LEER zona/regla/vivienda porque la incidencia las muestra (zona_id). No las modifica."
+    vias:
+      orm:   {admin: "si", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "si", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  bitacora_leer:
+    fuente: implementacion
+    nota: "El Anexo B no menciona la bitacora; Admin y Consulta la leen (RF-27: auditoria)."
+    vias:
+      orm:   {admin: "si", revisor: "no", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "no", consulta: "si", residente: "no", bot: "no", sin_rol: "no"}
+  bitacora_escribir:
+    fuente: implementacion
+    nota: "Nadie escribe la bitacora por ORM ni JSON-2: solo el controlador (registrar es privado)."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  # ---- T3.11, pasada final (Ola 5): lo que el Anexo B NO menciona y la Fase 3 anadio. Se declara como `implementacion`: la matriz lo mide, el
+  # Anexo B no lo respalda ni lo contradice (sus columnas son video, foto, clip, registro de accesos y configuracion).
+  orden_borrado_leer:
+    fuente: implementacion
+    nota: "condo.orden_borrado (ACL: solo el Administrador lee). El bot trabaja por metodos, no por read."
+    vias:
+      orm:   {admin: "si", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  orden_borrado_escribir:
+    fuente: implementacion
+    nota: "Nadie crea ni modifica una orden por ORM o JSON-2 (ni el Administrador: sin permiso de escritura); solo el codigo del servidor."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  orden_listar_pendientes:
+    fuente: implementacion
+    nota: "R-3: metodo del bot con comprobacion ESTRICTA (solo el usuario de servicio; ni el Administrador tecnico). El Anexo B no lo menciona."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+  orden_marcar_resultado:
+    fuente: implementacion
+    nota: "R-3: comprobacion ESTRICTA (solo el usuario de servicio). 'si' = supera la comprobacion (se llama con una orden inexistente: sin efecto). Antes el Administrador tecnico tambien la superaba y podia cerrar una orden como ejecutada sin que se borrara nada."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+  orden_reaplicar_desde_libro:
+    fuente: implementacion
+    nota: "No es metodo del bot: solo el servidor (env.su, odoo shell). Ningun perfil lo ejecuta por ORM ni JSON-2, el Administrador incluido."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  bot_clip_listar_confirmadas_sin_copia:
+    fuente: implementacion
+    nota: "Estricto: solo el usuario de servicio (ni el Administrador)."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+  bot_clip_recibir_clip:
+    fuente: implementacion
+    nota: "Estricto: solo el usuario de servicio. 'si' = supera la comprobacion de servicio (se llama con un cuerpo invalido: se rechaza despues, sin efecto)."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+  bot_clip_marcar_copia_irrecuperable:
+    fuente: implementacion
+    nota: "Estricto: solo el usuario de servicio. 'si' = supera la comprobacion de servicio (cuerpo invalido, sin efecto)."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "si", sin_rol: "no"}
+  imagen_referencia_metadatos:
+    fuente: implementacion
+    nota: "condo.imagen_referencia (sintetica): el Administrador lee nombre y tamano; nadie mas."
+    vias:
+      orm:   {admin: "si", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "si", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  imagen_referencia_bytes:
+    fuente: implementacion
+    nota: "Los bytes (`datos`) tras condo_binario (grupo sin usuarios): ni el Administrador los lee."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+  imagen_referencia_escribir:
+    fuente: implementacion
+    nota: "Nadie crea una imagen de referencia por create directo (el alta es por el metodo del consentimiento, solo Administrador, con rotulo sintetico)."
+    vias:
+      orm:   {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}
+      json2: {admin: "no", revisor: "no", consulta: "no", residente: "no", bot: "no", sin_rol: "no"}

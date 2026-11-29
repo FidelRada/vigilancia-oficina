@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zona_list" model="ir.ui.view">
+        <field name="name">condo.zona.list</field><field name="model">condo.zona</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="camara"/><field name="tipo"/><field name="objetos"/><field name="franja_desde"/><field name="franja_hasta"/></list></field>
+    </record>
+    <record id="view_zona_form" model="ir.ui.view">
+        <field name="name">condo.zona.form</field><field name="model">condo.zona</field>
+        <field name="arch" type="xml"><form><sheet><group>
+            <group><field name="name"/><field name="camara"/><field name="tipo"/><field name="objetos"/></group>
+            <group><field name="franja_desde"/><field name="franja_hasta"/><field name="poligono"/></group>
+        </group><group><field name="finalidad"/></group>
+        <field name="regla_ids"><list><field name="codigo"/><field name="etiquetas"/><field name="permanencia_s"/><field name="t_min"/><field name="activa"/></list></field>
+        </sheet></form></field>
+    </record>
+    <record id="view_regla_list" model="ir.ui.view">
+        <field name="name">condo.regla.list</field><field name="model">condo.regla</field>
+        <field name="arch" type="xml"><list><field name="codigo"/><field name="zona_id"/><field name="etiquetas"/><field name="inercia"/><field name="permanencia_s"/><field name="t_min"/><field name="antirrebote_s"/><field name="activa"/></list></field>
+    </record>
+    <record id="view_regla_form" model="ir.ui.view">
+        <field name="name">condo.regla.form</field><field name="model">condo.regla</field>
+        <field name="arch" type="xml"><form><sheet><group>
+            <group><field name="codigo"/><field name="zona_id"/><field name="etiquetas"/><field name="activa"/></group>
+            <group><field name="inercia"/><field name="permanencia_s"/><field name="t_min"/><field name="ventana_s"/><field name="antirrebote_s"/></group>
+        </group></sheet></form></field>
+    </record>
+    <record id="action_zona" model="ir.actions.act_window"><field name="name">Zonas</field><field name="res_model">condo.zona</field><field name="view_mode">list,form</field></record>
+    <record id="action_regla" model="ir.actions.act_window"><field name="name">Reglas</field><field name="res_model">condo.regla</field><field name="view_mode">list,form</field></record>
+</odoo>

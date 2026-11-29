@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Zonas y reglas de partida: las mismas de servicios/conector/config/reglas.yaml (camara sintetica cam1) -->
+    <record id="zona_piscina" model="condo.zona">
+        <field name="name">piscina</field><field name="camara">cam1</field><field name="tipo">norma</field>
+        <field name="finalidad">Vigilancia de la zona de acceso del condominio (prueba sintetica)</field>
+        <field name="objetos">person</field><field name="poligono">0.1,0.1 0.9,0.1 0.9,0.9 0.1,0.9</field>
+        <field name="franja_desde">8.0</field><field name="franja_hasta">20.0</field>
+    </record>
+    <record id="zona_jardin" model="condo.zona">
+        <field name="name">jardin_sin_mascotas</field><field name="camara">cam1</field><field name="tipo">norma</field>
+        <field name="finalidad">Vigilancia de la zona de acceso del condominio (prueba sintetica)</field>
+        <field name="objetos">dog,cat</field>
+    </record>
+    <record id="zona_no_estacionar" model="condo.zona">
+        <field name="name">no_estacionar</field><field name="camara">cam1</field><field name="tipo">norma</field>
+        <field name="finalidad">Vigilancia de la zona de acceso del condominio (prueba sintetica)</field>
+        <field name="objetos">car</field>
+    </record>
+    <record id="regla_n1" model="condo.regla">
+        <field name="codigo">N1_FUERA_HORARIO</field><field name="zona_id" ref="zona_piscina"/><field name="etiquetas">person</field>
+        <field name="inercia">3</field><field name="permanencia_s">5</field>
+    </record>
+    <record id="regla_n2" model="condo.regla">
+        <field name="codigo">N2_MASCOTAS</field><field name="zona_id" ref="zona_jardin"/><field name="etiquetas">dog,cat</field>
+        <field name="inercia">3</field><field name="permanencia_s">3</field>
+    </record>
+    <record id="regla_n3" model="condo.regla">
+        <field name="codigo">N3_ESTACIONAMIENTO</field><field name="zona_id" ref="zona_no_estacionar"/><field name="etiquetas">car</field>
+        <field name="t_min">5</field>
+    </record>
+    <!-- Usuario de servicio del conector: PORTAL (sin grupos internos), sin ACL sobre ningun modelo condo.*; solo llama los metodos unicos -->
+    <record id="usuario_bot" model="res.users">
+        <field name="name">Servicio del conector (bot)</field>
+        <field name="login">bot_conector</field>
+        <field name="email">bot@example.test</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_portal')])]"/>
+        <field name="notification_type">email</field>
+    </record>
+</odoo>
