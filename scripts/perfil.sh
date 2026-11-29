@@ -24,7 +24,7 @@ if [ "$SECO" = 0 ]; then
   docker compose "${CF[@]}" -p "$P" --profile pipeline down --remove-orphans
 fi
 if [ "$PERFIL" = oficina ]; then
-  if ss -ltn | awk '{print $4}' | grep -qE "[:.]$PUERTO_OFICINA$"; then echo "ERROR: el puerto $PUERTO_OFICINA esta ocupado" >&2; exit 1; fi
+  if [ "$SECO" = 0 ] && ss -ltn | awk '{print $4}' | grep -qE "[:.]$PUERTO_OFICINA$"; then echo "ERROR: el puerto $PUERTO_OFICINA esta ocupado" >&2; exit 1; fi
   for f in postgres_password odoo_admin_passwd token_clip_servicio odoo_admin_clave; do
     [ -s "secrets/$f" ] || { echo "ERROR: falta secrets/$f (scripts/gen_secrets.sh; token_clip_servicio debe ser IGUAL al de camaras)" >&2; exit 1; }
   done
