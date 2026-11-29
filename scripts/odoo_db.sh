@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Recrea una base desechable e instala condo_incidencias SIN los datos de demostracion de Odoo (S1: sin admin/admin, demo/demo ni portal/portal).
+# (--pruebas pasa --db-filter a la base de prueba: odoo.conf filtra ^condo_dist$ y las pruebas HTTP de una base condo_dist_* recibian 303.)
 # Despues carga SOLO los usuarios y datos de demostracion del plan (modulo demo/demo.xml: admin01, revisor01, consulta01, residente01,
 # suplente02, vivienda, consentimiento) y fija la clave del usuario tecnico `admin` desde secrets/odoo_admin_clave (aleatoria, ignorada por git).
 # Requiere postgres y odoo de condo_ofi en marcha. La base de la oficina es `condo_dist` (nunca `condo`, que es de mvp2).
@@ -33,5 +34,5 @@ fi
 "$RAIZ/scripts/rota_credenciales.sh" --bd "$BD"
 if [ "$PRUEBAS" = 1 ]; then
 docker exec condo_ofi_odoo odoo -c /tmp/odoo.conf -d "$BD" -u condo_incidencias --test-enable --test-tags /condo_incidencias --stop-after-init \
-  --http-port=8070 --workers=0 --max-cron-threads=0 2>&1
+  --db-filter="^${BD}\$" --http-port=8070 --workers=0 --max-cron-threads=0 2>&1
 fi
