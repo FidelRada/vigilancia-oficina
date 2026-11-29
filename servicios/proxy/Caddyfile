@@ -1,0 +1,21 @@
+# Proxy HTTPS de la oficina (Q09, RNF-19). CA interna de Caddy (tls internal); NUNCA se piden certificados a una CA publica:
+# `local_certs` fuerza el emisor interno y los nombres del sitio son locales, sin dominio publico.
+# Nombres del certificado: ofi.condo.local (modo simulado: alias en la red de enlace), localhost, 127.0.0.1 y SAN_IP (= IP_OFICINA en modo lan).
+# Sin puerto 80: el HTTP plano no se sirve ni se redirige (el puerto no se publica).
+{
+	local_certs
+	auto_https disable_redirects
+	skip_install_trust
+	default_sni {$SNI_DEFECTO:127.0.0.1}
+}
+https://ofi.condo.local, https://localhost, https://127.0.0.1, https://{$SAN_IP:127.0.0.10} {
+	tls internal
+	# R-4: el gestor de bases de Odoo (/web/database/*: formularios de clave maestra, copia, restauracion y borrado) no se expone aunque
+	# list_db sea False. Se bloquea cualquier ruta decodificada con un segmento `database` (mayusculas, //, %64, ., ;) con 403.
+	@gestor_bd path_regexp (?i)(^|/)database(/|;|$)
+	respond @gestor_bd "Gestor de bases no disponible." 403
+	reverse_proxy odoo:8069
+	log {
+		output file /var/log/caddy/acceso.log
+	}
+}

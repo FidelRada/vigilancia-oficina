@@ -6,12 +6,17 @@ Origen del clip: si Odoo ya tiene la copia (tras confirmar, T3.4) sale de Odoo; 
 el token de servicio Odoo -> conector de solo lectura, montado como secreto en /run/secrets) y NO se guarda en ningun sitio.
 SSRF (R3): el `frigate_id` sale del REGISTRO, nunca de la URL ni de la query, y se valida con lista blanca antes de salir; la URL del conector sale
 del parametro condo.conector_url (solo http/https). Sin redirecciones; tope de tamano y de tiempo. El token jamas se registra ni se devuelve.
+MVP distribuido: parametro OPCIONAL `condo.conector_ca` = ruta de un archivo con la CA publica del proxy de camaras (montado de solo lectura).
+Si esta fijado, el HTTPS hacia el conector se verifica SOLO con esa CA y con verificacion de nombre (create_default_context(cafile=...)); si el
+archivo no existe se falla cerrado (503, sin detalles). Sin el parametro el comportamiento es el de siempre (contexto TLS por defecto).
 H1 (auditor adversarial): el plazo es TOTAL por transmision (reloj de pared; un origen que gotea no lo burla) y solo hay `condo.clip_max_concurrentes`
 (1 por defecto) transmisiones a la vez en todo Odoo (cerrojo consultivo de PostgreSQL, valido entre procesos): con `workers = 2`, nunca ocupan todos."""
 import base64
 import logging
+import os
 import re
 import socket
+import ssl
 import threading
 import time
 import urllib.error
@@ -75,7 +80,13 @@ class _Plazo:
         self._t.cancel()
 
 
-def _manejadores(plazo):
+def contexto_tls(cafile):
+    """Contexto TLS para el HTTPS hacia el conector. Sin `cafile`: None (urllib usa el contexto por defecto, como siempre). Con `cafile`: contexto
+    que confia SOLO en esa CA y verifica el nombre del servidor (check_hostname y CERT_REQUIRED, los valores de create_default_context)."""
+    return ssl.create_default_context(cafile=cafile) if cafile else None
+
+
+def _manejadores(plazo, cafile=None):
     def conexion(base):
         class C(base):
             def connect(self):
@@ -91,15 +102,16 @@ def _manejadores(plazo):
     class S(urllib.request.HTTPSHandler):
         def https_open(self, req):
             return self.do_open(CS, req, context=self._context)
-    return H(), S()
+    return H(), S(context=contexto_tls(cafile))
 
 
-def pide_al_conector(frigate_id, *, base, token, max_bytes, timeout):
+def pide_al_conector(frigate_id, *, base, token, max_bytes, timeout, cafile=None):
     """GET base/clip/<frigate_id> con el token. Devuelve (codigo, bytes); 413 si excede `max_bytes`. Solo lectura, sin redirecciones.
-    `timeout` es el plazo TOTAL de la transmision (no por operacion de socket): al vencer lanza TimeoutError."""
+    `timeout` es el plazo TOTAL de la transmision (no por operacion de socket): al vencer lanza TimeoutError.
+    `cafile` (opcional): CA publica del proxy de camaras para verificar el HTTPS; un archivo ilegible lanza OSError (el llamador responde 502)."""
     plazo = _Plazo(timeout)
     try:
-        op = urllib.request.build_opener(_SinRedireccion, *_manejadores(plazo))
+        op = urllib.request.build_opener(_SinRedireccion, *_manejadores(plazo, cafile))
         req = urllib.request.Request("%s/clip/%s" % (base, frigate_id), method="GET", headers={"Authorization": "Bearer " + token})
         try:
             with op.open(req, timeout=plazo.total) as x:
@@ -209,11 +221,16 @@ class CondoClipControlador(http.Controller):
         partes = urlsplit(base)
         if not token or partes.scheme not in ("http", "https") or not partes.hostname or partes.username or partes.query or partes.fragment:
             return b"", 503
+        ca = (_param("condo.conector_ca", "") or "").strip()
+        if ca and (not os.path.isabs(ca) or not os.path.isfile(ca) or not os.access(ca, os.R_OK)):
+            _logger.warning("clip: condo.conector_ca no apunta a un archivo legible; no se consulta al conector (falla cerrado)")
+            return b"", 503
         max_bytes = int(_numero("condo.clip_max_mb", 25) * 1024 * 1024)
         if toma_plaza(request.env.cr, _numero("condo.clip_max_concurrentes", 1)) is None:
             return b"", OCUPADO
         try:
-            codigo, datos = pide_al_conector(fid, base=base, token=token, max_bytes=max_bytes, timeout=_numero("condo.clip_timeout_s", 15))
+            codigo, datos = pide_al_conector(fid, base=base, token=token, max_bytes=max_bytes, timeout=_numero("condo.clip_timeout_s", 15),
+                                             cafile=ca or None)
         except (urllib.error.URLError, OSError, TimeoutError, ValueError):
             _logger.warning("clip: el conector no respondio para la incidencia %s", inc.id)
             return b"", 502
