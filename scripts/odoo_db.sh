@@ -26,7 +26,7 @@ if [ "$DEMO_CONDO" = 1 ]; then
 docker exec -i condo_ofi_odoo odoo shell -c /tmp/odoo.conf -d "$BD" --http-port=8070 --workers=0 --max-cron-threads=0 >/dev/null <<'PY'
 from odoo.tools import convert_file
 e = env(su=True, context=dict(env.context, install_demo=True))
-convert_file(e, "condo_incidencias", "demo/demo.xml", {}, "init", True, "demo")
+convert_file(e, "condo_incidencias", "demo/demo.xml", {}, "init", True)  # D3: sin el argumento `kind` (obsoleto en Odoo 19: imprimia un traceback de DeprecationWarning)
 env.cr.commit()
 PY
 echo "datos de demostracion del plan cargados (demo/demo.xml)"
@@ -34,5 +34,5 @@ fi
 "$RAIZ/scripts/rota_credenciales.sh" --bd "$BD"
 if [ "$PRUEBAS" = 1 ]; then
 docker exec condo_ofi_odoo odoo -c /tmp/odoo.conf -d "$BD" -u condo_incidencias --test-enable --test-tags /condo_incidencias --stop-after-init \
-  --db-filter="^${BD}\$" --http-port=8070 --workers=0 --max-cron-threads=0 2>&1
+  --db-filter="^${BD}\$" --http-interface=127.0.0.1 --http-port=8070 --workers=0 --max-cron-threads=0 2>&1
 fi
