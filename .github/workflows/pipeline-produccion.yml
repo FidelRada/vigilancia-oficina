@@ -1,0 +1,51 @@
+# Pipeline de PRODUCCION (repo oficina): pull_request y push a `main`.
+# Los controles verifican, no garantizan; el runner no levanta Frigate/GPU ni el stack.
+# Corre los mismos controles que staging y agrega la aprobacion humana (environment `produccion`).
+# NO despliega: el despliegue es local con devsecops/despliega.sh. Sin secretos.
+name: pipeline-produccion
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-produccion-${{ github.ref }}
+  # main no se cancela: una corrida esperando aprobacion no debe perderse por otro push
+  cancel-in-progress: false
+
+jobs:
+  comun:
+    uses: ./.github/workflows/pipeline-comun.yml
+    permissions:
+      contents: read
+
+  aprobacion:
+    name: 6 - Aprobacion humana (no despliega)
+    needs: comun
+    # Solo al llegar a main (push tras el merge); en los PR basta el pipeline comun
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # El entorno `produccion` debe tener "Required reviewers" en Settings > Environments; sin eso no hay aprobacion real.
+    environment: produccion
+    steps:
+      - name: Registrar la aprobacion
+        env:
+          APROBADOR: ${{ github.actor }}
+          COMMIT: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          echo "Aprobacion humana registrada para $COMMIT en $REF (ejecuta el job: $APROBADOR)."
+          echo "No se despliega desde CI: usar devsecops/despliega.sh en el equipo local."
+          {
+            echo "### Aprobacion humana"
+            echo "- commit: \`$COMMIT\`"
+            echo "- ref: \`$REF\`"
+            echo "- disparado por: $APROBADOR (el revisor requerido figura en el historial del entorno \`produccion\`)"
+            echo "- despliegue: solo local, con \`devsecops/despliega.sh\`"
+          } >> "$GITHUB_STEP_SUMMARY"

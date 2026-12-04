@@ -1,0 +1,145 @@
+# Pipeline DevSecOps comun (repo oficina). Replica devsecops/pipeline.sh (paso 1; las pruebas del modulo Odoo no corren en CI).
+# Los controles verifican, no garantizan; el runner no levanta Frigate/GPU ni el stack.
+# Flujo reutilizable (workflow_call): lo llaman pipeline-staging.yml y pipeline-produccion.yml.
+# NO despliega y NO usa secretos: el despliegue es local con devsecops/despliega.sh.
+name: pipeline-comun
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# shell: bash agrega -o pipefail: sin esto `semgrep_resumen.py | tee` ocultaria el codigo de salida (ALTA no bloquearia).
+defaults:
+  run:
+    shell: bash
+
+# Herramientas: mismas versiones y digests que los servicios gitleaks/semgrep/trivy de compose.yaml.
+env:
+  IMG_GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
+  IMG_SEMGREP: semgrep/semgrep:1.183.0@sha256:2e45517a85e13a9cca14a2a00df6bb48affd66b8ebfae1b0991cd57578362fb0
+  IMG_TRIVY: aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
+
+jobs:
+  gitleaks:
+    name: 1 - Gitleaks (arbol e historial)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # fetch-depth: 0 -> historial completo para el escaneo `git`
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks sobre el arbol (respeta .gitleaksignore)
+        run: |
+          docker run --rm --network none -v "$PWD:/src:ro" "$IMG_GITLEAKS" \
+            dir /src --no-banner --redact --exit-code 1 --gitleaks-ignore-path /src
+      - name: Gitleaks sobre el historial git (respeta .gitleaksignore)
+        run: |
+          docker run --rm --network none -v "$PWD:/src:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src \
+            "$IMG_GITLEAKS" git /src --no-banner --redact --exit-code 1 --gitleaks-ignore-path /src
+
+  semgrep:
+    name: 2 - Semgrep (alta bloquea, media a revision humana)
+    needs: gitleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Semgrep con reglas locales (sin metricas ni red)
+        run: |
+          mkdir -p "$RUNNER_TEMP/semgrep"
+          docker run --rm --network none -e SEMGREP_SEND_METRICS=off -v "$PWD:/src:ro" "$IMG_SEMGREP" \
+            semgrep scan --config /src/devsecops/politica/semgrep --metrics=off --disable-version-check \
+            --json --quiet --exclude evidencia --exclude entorno --exclude secrets --exclude cache --exclude .git \
+            /src > "$RUNNER_TEMP/semgrep/semgrep.json"
+      - name: Resumen (ALTA bloquea; MEDIA va a revision_humana.md)
+        run: |
+          python3 -I devsecops/politica/semgrep_resumen.py "$RUNNER_TEMP/semgrep/semgrep.json" "$RUNNER_TEMP/semgrep/revision_humana.md" | tee "$RUNNER_TEMP/semgrep/resumen.txt"
+      - name: Publicar resumen en la pagina del job
+        if: always()
+        run: |
+          {
+            echo "### Semgrep"
+            echo '```'
+            cat "$RUNNER_TEMP/semgrep/resumen.txt" 2>/dev/null || echo "sin resumen"
+            echo '```'
+            echo "Las MEDIAS quedan en el artefacto semgrep-revision-humana para revision humana."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Artefacto para revision humana
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: semgrep-revision-humana
+          path: ${{ runner.temp }}/semgrep/
+          if-no-files-found: warn
+          retention-days: 30
+
+  trivy:
+    name: 3 - Trivy (fs, CRITICAL; sin imagenes propias)
+    needs: semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      # A diferencia del local (sin red, base precargada), el runner descarga la base de vulnerabilidades de Trivy.
+      # excepciones.py importa yaml: no se supone PyYAML en el python del runner; mismo entorno fijado que la etapa politica.
+      - name: Dependencia (PyYAML fijado) en un entorno virtual
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-input pyyaml==6.0.3
+      - name: Trivy fs
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy"
+          "$RUNNER_TEMP/venv/bin/python" -I devsecops/politica/excepciones.py --genera "$RUNNER_TEMP/trivy/trivyignore_fs" fs
+          docker run --rm -v "$PWD:/src:ro" -v "$RUNNER_TEMP/trivy:/ign:ro" "$IMG_TRIVY" \
+            fs /src --ignorefile /ign/trivyignore_fs --scanners vuln --severity CRITICAL --ignore-unfixed \
+            --exit-code 1 --no-progress
+      # Este repo no construye imagenes propias (solo terceros fijados por digest), igual que IMAGENES_PROPIAS=() del
+      # pipeline local: no hay construccion ni Trivy de imagen propia.
+      - name: Imagenes propias
+        run: echo "oficina no define imagenes propias; los terceros van por digest y los vigila check_policy."
+
+  politica:
+    name: 4 - check_policy
+    needs: trivy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Dependencia (PyYAML fijado) en un entorno virtual
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-input pyyaml==6.0.3
+      - name: Verificar la politica sobre la configuracion
+        run: '"$RUNNER_TEMP/venv/bin/python" devsecops/politica/check_policy.py --raiz .'
+
+  pruebas:
+    name: 5 - Pruebas (las del modulo Odoo NO corren en CI)
+    needs: politica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      # Las 288 pruebas del modulo condo_incidencias (279 de mvp2 + 9 de test_clip_ca.py) exigen Odoo y PostgreSQL
+      # levantados: se corren localmente con `scripts/odoo_db.sh --pruebas` y no en CI. Aqui solo hay una
+      # comprobacion de sintaxis Python del modulo, que NO sustituye a esas pruebas.
+      - name: Sintaxis Python del modulo (sin Odoo)
+        run: python3 -I -m compileall -q servicios/odoo/addons
+      - name: Aviso en la pagina del job
+        run: |
+          {
+            echo "### Pruebas del modulo Odoo"
+            echo "Las 288 pruebas de condo_incidencias se corren localmente con \`scripts/odoo_db.sh --pruebas\`; no se ejecutan en CI (requieren Odoo y PostgreSQL)."
+          } >> "$GITHUB_STEP_SUMMARY"
