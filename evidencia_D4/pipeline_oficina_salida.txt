@@ -1,0 +1,125 @@
+# 2026-12-04T07:07:35-04:00 commit fb2e71a
+## perfil pipeline
+perfil pipeline (ENLACE=simulado): configuracion valida
+## gitleaks
+>>> Gitleaks (arbol e historial) sobre <raiz>/oficina
+ Container condo_ofi-gitleaks-run-d6523a69ca7e Creating 
+ Container condo_ofi-gitleaks-run-d6523a69ca7e Created 
+[90m11:07AM[0m [32mINF[0m [1mscanned ~2913610 bytes (2.91 MB) in 848ms[0m
+[90m11:07AM[0m [32mINF[0m [1mno leaks found[0m
+ Container condo_ofi-gitleaks-run-a2c35ed14324 Creating 
+ Container condo_ofi-gitleaks-run-a2c35ed14324 Created 
+[90m11:07AM[0m [32mINF[0m [1m13 commits scanned.[0m
+[90m11:07AM[0m [32mINF[0m [1mscanned ~600533 bytes (600.53 KB) in 151ms[0m
+[90m11:07AM[0m [32mINF[0m [1mno leaks found[0m
+rc_gitleaks=0
+## semgrep
+>>> Semgrep (reglas locales, --metrics=off) sobre <raiz>/oficina
+ALTA  devsecops.politica.semgrep.condo.sql-por-concatenacion /src/servicios/odoo/addons/condo_incidencias/models/acceso_conteo.py:10 Consulta SQL armada por concatenacion o formato; usar parametros.
+ALTA  devsecops.politica.semgrep.condo.sql-por-concatenacion /src/servicios/odoo/addons/condo_incidencias/models/acceso_conteo.py:11 Consulta SQL armada por concatenacion o formato; usar parametros.
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:161 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:178 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:205 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:208 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:211 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:213 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/clip.py:215 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/evidencia.py:49 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/controllers/evidencia.py:53 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:78 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:79 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:130 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:134 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:206 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:207 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:259 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/acceso_consentimiento.py:261 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/alerta.py:29 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/alerta.py:31 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/bitacora_orden.py:26 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion.py:46 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion.py:59 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion.py:74 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion.py:117 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:53 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:61 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:66 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:78 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:116 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:141 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:143 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:149 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:153 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:182 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/conservacion_copia.py:189 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/imagen_referencia.py:30 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:131 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:148 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:197 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:222 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:226 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:236 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:244 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:245 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:246 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:309 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:365 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:371 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:398 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:405 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:406 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:411 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:419 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:435 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:437 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:438 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:474 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/incidencia.py:476 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:43 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:54 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:68 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:72 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:109 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:125 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:131 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:135 -> revision_humana.md
+MEDIA devsecops.politica.semgrep.condo.sudo-sin-control /src/servicios/odoo/addons/condo_incidencias/models/orden_borrado.py:240 -> revision_humana.md
+semgrep: altas=2 medias=67 errores_de_ejecucion=0
+## politica
+>>> check_policy sobre <raiz>/oficina
+check_policy: 0 incumplimiento(s)
+
+=== SEGUNDA CORRIDA (tras corrección) 2026-12-04T09:53:18-04:00 ===
+>>> Gitleaks (arbol e historial) sobre <raiz>/oficina
+ Container condo_ofi-gitleaks-run-50926c9f3ba0 Creating 
+ Container condo_ofi-gitleaks-run-50926c9f3ba0 Created 
+1:53PM INF scanned ~2992800 bytes (2.99 MB) in 846ms
+1:53PM INF no leaks found
+ Container condo_ofi-gitleaks-run-4f83d3e45a2e Creating 
+ Container condo_ofi-gitleaks-run-4f83d3e45a2e Created 
+1:53PM INF 13 commits scanned.
+1:53PM INF scanned ~600533 bytes (600.53 KB) in 157ms
+1:53PM INF no leaks found
+>>> Semgrep (reglas locales, --metrics=off) sobre <raiz>/oficina
+semgrep: altas=0 medias=67 errores_de_ejecucion=0
+>>> Trivy fs sobre <raiz>/oficina (sin red, base ya descargada)
+base de vulnerabilidades de Trivy: UpdatedAt=2026-12-04T07:08:40.772872489Z DownloadedAt=2026-12-04T11:14:27.068301792Z
+time="2026-12-04T09:53:22-04:00" level=warning msg="volume \"condo_ofi_trivy_cache\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Container condo_ofi-trivy-run-7ea98838b675 Creating 
+ Container condo_ofi-trivy-run-7ea98838b675 Created 
+
+Report Summary
+
+┌────────┬──────┬─────────────────┐
+│ Target │ Type │ Vulnerabilities │
+├────────┼──────┼─────────────────┤
+│   -    │  -   │        -        │
+└────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+>>> check_policy sobre <raiz>/oficina
+check_policy: 0 incumplimiento(s)
+PASO 1 OK (escaneres apagados: son efimeros, --rm)
+rc= duracion=4s

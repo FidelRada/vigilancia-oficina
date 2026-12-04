@@ -2,13 +2,15 @@
 filas de `condo_registro_acceso`: no exponen nombre, residente ni clave, de modo que un conteo no se puede abrir por persona. Lo que la
 purga a 30 dias borra del registro desaparece tambien de estas vistas (no guardan nada propio). Dia = dia local (America/La_Paz)."""
 from odoo import fields, models
+from odoo.tools import SQL
 
 _LOCAL = "(fecha_hora AT TIME ZONE 'UTC' AT TIME ZONE 'America/La_Paz')::date"
 
 
 def _crea_vista(modelo):
-    modelo.env.cr.execute("DROP VIEW IF EXISTS %s" % modelo._table)
-    modelo.env.cr.execute("CREATE VIEW %s AS %s" % (modelo._table, modelo._vista_sql))
+    # odoo.tools.SQL (Odoo 19): el nombre va como identificador citado y el cuerpo es el SQL constante de la clase
+    modelo.env.cr.execute(SQL("DROP VIEW IF EXISTS %s", SQL.identifier(modelo._table)))
+    modelo.env.cr.execute(SQL("CREATE VIEW %s AS %s", SQL.identifier(modelo._table), SQL(modelo._vista_sql)))
 
 
 class CondoAccesoConteoDia(models.Model):
