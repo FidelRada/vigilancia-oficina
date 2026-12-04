@@ -1,9 +1,9 @@
 # LIMITES del repo `oficina` (MVP distribuido)
 
 Cifras de una laptop; no extrapolables al servidor del condominio. Este repo es la computadora de la oficina (PostgreSQL, Odoo 19 con el módulo `condo_incidencias`
-y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`). Adaptado en D0/D1; **sin probar en vivo todavía** (lo hace la fase D2).
+y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`). Adaptado en D0/D1; probado en D2 y D3 en una sola laptop con dos pilas Docker unidas por una red simulada; la prueba en 3 VM (D4) está pendiente (ver «Actualización D5»); **no** en equipos físicos.
 
-## Límites propios del despliegue distribuido (fases D0 y D1; sin probar aún: lo prueba D2)
+## Límites propios del despliegue distribuido (D0 y D1; probados en D2 y D3, ver la actualización D5 más abajo)
 
 - **Enlace HTTPS sin WireGuard.** El enlace cámaras/oficina va por HTTPS en ambos sentidos con CA internas de Caddy (`tls internal`). Cada lado verifica
   al otro con la CA pública del otro (`ODOO_CA` en cámaras, `condo.conector_ca` en oficina). WireGuard queda como recomendación para un condominio real.
@@ -31,6 +31,35 @@ y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`
   en la oficina con `scripts/gen_bot_key.sh` y se copia a cámaras.
 - **Copia de seguridad y restauración.** El libro de borrados vive en el conector (cámaras): `restore.sh` de la oficina exige `--libro` exportado desde cámaras y la
   confirmación de que `condo_cam_conector` está detenido (no puede detenerlo desde la oficina).
+
+## Actualización D5: límites del despliegue distribuido tras D2 y D3 (borrador)
+
+Esta sección completa y, donde se indica, corrige las viñetas anteriores. Evidencia: `PROGRESO_D2.md`, `PROGRESO_D3.md`, `evidencia_D2/`, `evidencia_D3/`.
+
+- **Alcance de la prueba.** Hasta D3 todo se probó en **una sola laptop**, con dos pilas Docker unidas por una red simulada (mismo kernel y mismo reloj). `[PENDIENTE D4: prueba en 3 VM con LAN virtual, kernels y relojes separados]` **No** se probó en equipos físicos distintos, ni con GPU, ni con una cámara real de condominio (Frigate procesó clips de prueba y un simulador de eventos). Los tiempos de red, la pérdida de paquetes y la carga de una LAN real no están medidos. Los datos son sintéticos. **Datos sintéticos, una laptop, no extrapolables.**
+  `[PENDIENTE D4: cifras de la prueba en equipos/VM separadas (latencia del enlace, tiempos de entrega y de clip)]`
+- **HTTPS en ambos sentidos, sin WireGuard.** Los dos sentidos (conector a Odoo con la clave del bot; Odoo al clip con el token de servicio) usan TLS con CA internas de Caddy verificadas
+  con la CA pública del otro lado. No hay túnel cifrado a nivel de red ni cortafuegos entre las computadoras: la protección es TLS más credenciales, y la superficie la define
+  qué proxy se publica. Para un condominio real se recomienda WireGuard (u otra VPN) además del TLS (ver `D5_despliegue_distribuido.md`).
+- **La LAN ve el login de Odoo y la entrada del clip.** En modo `lan` cualquier equipo de la red local alcanza el login de Odoo (puerto de `IP_OFICINA`) y `GET /clip/<id>` (puerto de `IP_CAMARAS`).
+  El clip exige el token de servicio y TLS; el login exige usuario y contraseña. No hay límite por intentos ni lista de IP permitidas en Compose: eso corresponde al cortafuegos del anfitrión.
+- **El cierre de puertos es por «bind», no por pertenencia de red.** `conector` escucha solo en `BIND_HOST=10.78.2.10` y `odoo` solo en `http_interface=10.79.2.10` (IP de su red `core`);
+  `check_policy` lo exige y `escanea_enlace.sh` lo verifica (puertos 1-10000 de cada miembro de `condo_dist_enlace`: solo 443 y 8443 abiertos). Pero `odoo` y `conector` **siguen conectados**
+  a la red de enlace (para salir), resuelven nombres y tienen salida a Internet. Si alguien cambia el bind o añade un servicio a esa red, la garantía se pierde; la política lo detecta en configuración, no en operación.
+- **Abiertos de D3 (sin probar o sin cerrar):**
+  1. La garantía «solo los proxies en la red de enlace» es de aplicación (bind), no de membresía de red. Cerrarlo del todo exigiría un proxy de salida por lado (que terminaría el TLS) o reglas de cortafuegos del anfitrión.
+  2. Sin probar: corte de horas o días (cola creciendo en disco), salto de reloj hacia atrás con eventos ya vistos, copia del clip (`copia.py`) con Frigate caído más de ~2 min,
+     y escaneo desde otro equipo real de la LAN `[PENDIENTE D4: escaneo desde un equipo distinto y cifra]`.
+  3. Del lado cámaras, un 500/503 de Odoo cuenta como fallo del mensaje: tras 12 intentos pasa a `fallidos` (los errores de red y 502/504 ya no agotan el tope tras la corrección de D3).
+- **Reloj: tolerancia de 5 min y NTP obligatorio.** Corrige la viñeta «Reloj» anterior: la clave de idempotencia de incidencias (`frigate_id|regla`) no usa reloj, y la de accesos usa el tiempo del evento de Frigate
+  (misma máquina que el conector), así que un desfase constante de cámaras no duplica. Lo único que compara relojes distintos es `recibir_acceso`: Odoo acepta una `fecha_hora` de hasta 5 min en el futuro; con más
+  la ajusta a su hora (`fecha_ajustada: true`) y rechaza (422) las de más de 30 días. Con cámaras adelantada más de 5 min los accesos pierden el orden fino entre ellos; atrasada, quedan con hora anterior; ni uno ni otro rechaza o duplica.
+  `revisa_reloj.sh` solo avisa (> 2 s) al arrancar y no vigila en marcha: se exige NTP en ambas computadoras. Los desfases se probaron simulados (sin tocar el reloj real); no se probó una deriva real de equipos físicos.
+- **Corte de enlace.** 250/250 incidencias, 0 duplicadas, tras un corte de 310 s (D3, `evidencia_D3/corte_enlace_310s.log`; en D2, con el simulador, ya se había comprobado con 303 s). Un corte mayor de ~4,5 min ya no manda
+  la cola a `fallidos` (corrección de D3 en `entrega.py`); cortes de horas no se probaron. `[PENDIENTE D4: corte repetido en equipos separados]`
+- **Cifras de pruebas citables** (laptop, no extrapolables): módulo Odoo 288 pruebas, 0 fallos; unitarias del conector 174; `check_policy` 0 incumplimientos; Gitleaks 0 hallazgos;
+  Trivy en los volúmenes nuevos: ver `PROGRESO_D3.md` `[PENDIENTE D4: confirmar si Trivy se ejecutó en el despliegue distribuido]`.
+- **Secretos copiados a mano** (token del clip, clave del bot y CA públicas): sin cambios respecto a la viñeta anterior; la clave del bot caduca en <= 90 días.
 
 ## Límites heredados de mvp2 que aplican a la oficina
 
