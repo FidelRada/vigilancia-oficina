@@ -1,7 +1,7 @@
 # LIMITES del repo `oficina` (MVP distribuido)
 
 Cifras de una laptop; no extrapolables al servidor del condominio. Este repo es la computadora de la oficina (PostgreSQL, Odoo 19 con el módulo `condo_incidencias`
-y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`). Adaptado en D0/D1; probado en D2 y D3 en una sola laptop con dos pilas Docker unidas por una red simulada; la prueba en 3 VM (D4) está pendiente (ver «Actualización D5»); **no** en equipos físicos.
+y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`). Adaptado en D0/D1; probado en D2 y D3 en una sola laptop con dos pilas Docker unidas por una red simulada; la prueba en 3 VM (D4) se ejecutó el 2026-12-06 (ver «Actualización D4 (VM)»); **no** en equipos físicos.
 
 ## Límites propios del despliegue distribuido (D0 y D1; probados en D2 y D3, ver la actualización D5 más abajo)
 
@@ -32,12 +32,12 @@ y su proxy HTTPS). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`
 - **Copia de seguridad y restauración.** El libro de borrados vive en el conector (cámaras): `restore.sh` de la oficina exige `--libro` exportado desde cámaras y la
   confirmación de que `condo_cam_conector` está detenido (no puede detenerlo desde la oficina).
 
-## Actualización D5: límites del despliegue distribuido tras D2 y D3 (borrador)
+## Actualización D5: límites del despliegue distribuido tras D2 y D3
 
 Esta sección completa y, donde se indica, corrige las viñetas anteriores. Evidencia: `PROGRESO_D2.md`, `PROGRESO_D3.md`, `evidencia_D2/`, `evidencia_D3/`.
 
-- **Alcance de la prueba.** Hasta D3 todo se probó en **una sola laptop**, con dos pilas Docker unidas por una red simulada (mismo kernel y mismo reloj). `[PENDIENTE D4: prueba en 3 VM con LAN virtual, kernels y relojes separados]` **No** se probó en equipos físicos distintos, ni con GPU, ni con una cámara real de condominio (Frigate procesó clips de prueba y un simulador de eventos). Los tiempos de red, la pérdida de paquetes y la carga de una LAN real no están medidos. Los datos son sintéticos. **Datos sintéticos, una laptop, no extrapolables.**
-  `[PENDIENTE D4: cifras de la prueba en equipos/VM separadas (latencia del enlace, tiempos de entrega y de clip)]`
+- **Alcance de la prueba.** Hasta D3 todo se probó en **una sola laptop**, con dos pilas Docker unidas por una red simulada (mismo kernel y mismo reloj). En D4 se repitió en **tres VM** (kernel, reloj y Docker propios, LAN virtual; ver «Actualización D4 (VM)»). **No** se probó en equipos físicos distintos, ni con GPU, ni con una cámara real de condominio (Frigate procesó clips de prueba y un simulador de eventos). Los tiempos de red, la pérdida de paquetes y la carga de una LAN real no están medidos. Los datos son sintéticos. **Datos sintéticos, una laptop, no extrapolables.**
+  Cifras de D4 (VM): ver «Actualización D4 (VM)». La latencia del enlace no se midió (el corte se hizo en una NIC virtual).
 - **HTTPS en ambos sentidos, sin WireGuard.** Los dos sentidos (conector a Odoo con la clave del bot; Odoo al clip con el token de servicio) usan TLS con CA internas de Caddy verificadas
   con la CA pública del otro lado. No hay túnel cifrado a nivel de red ni cortafuegos entre las computadoras: la protección es TLS más credenciales, y la superficie la define
   qué proxy se publica. Para un condominio real se recomienda WireGuard (u otra VPN) además del TLS (ver `D5_despliegue_distribuido.md`).
@@ -49,17 +49,37 @@ Esta sección completa y, donde se indica, corrige las viñetas anteriores. Evid
 - **Abiertos de D3 (sin probar o sin cerrar):**
   1. La garantía «solo los proxies en la red de enlace» es de aplicación (bind), no de membresía de red. Cerrarlo del todo exigiría un proxy de salida por lado (que terminaría el TLS) o reglas de cortafuegos del anfitrión.
   2. Sin probar: corte de horas o días (cola creciendo en disco), salto de reloj hacia atrás con eventos ya vistos, copia del clip (`copia.py`) con Frigate caído más de ~2 min,
-     y escaneo desde otro equipo real de la LAN `[PENDIENTE D4: escaneo desde un equipo distinto y cifra]`.
+     y escaneo desde otro equipo **real** de la LAN. En D4 se cubrió el escaneo desde una VM distinta (`intruso`) y el corte de 30 min (ver «Actualización D4 (VM)»); el salto de reloj hacia atrás en marcha sigue sin probarse.
   3. Del lado cámaras, un 500/503 de Odoo cuenta como fallo del mensaje: tras 12 intentos pasa a `fallidos` (los errores de red y 502/504 ya no agotan el tope tras la corrección de D3).
 - **Reloj: tolerancia de 5 min y NTP obligatorio.** Corrige la viñeta «Reloj» anterior: la clave de idempotencia de incidencias (`frigate_id|regla`) no usa reloj, y la de accesos usa el tiempo del evento de Frigate
   (misma máquina que el conector), así que un desfase constante de cámaras no duplica. Lo único que compara relojes distintos es `recibir_acceso`: Odoo acepta una `fecha_hora` de hasta 5 min en el futuro; con más
   la ajusta a su hora (`fecha_ajustada: true`) y rechaza (422) las de más de 30 días. Con cámaras adelantada más de 5 min los accesos pierden el orden fino entre ellos; atrasada, quedan con hora anterior; ni uno ni otro rechaza o duplica.
   `revisa_reloj.sh` solo avisa (> 2 s) al arrancar y no vigila en marcha: se exige NTP en ambas computadoras. Los desfases se probaron simulados (sin tocar el reloj real); no se probó una deriva real de equipos físicos.
 - **Corte de enlace.** 250/250 incidencias, 0 duplicadas, tras un corte de 310 s (D3, `evidencia_D3/corte_enlace_310s.log`; en D2, con el simulador, ya se había comprobado con 303 s). Un corte mayor de ~4,5 min ya no manda
-  la cola a `fallidos` (corrección de D3 en `entrega.py`); cortes de horas no se probaron. `[PENDIENTE D4: corte repetido en equipos separados]`
+  la cola a `fallidos` (corrección de D3 en `entrega.py`); cortes de horas no se probaron. En D4 (VM) se repitieron el corte de 312 s (250/250) y uno de 30 min (1000/1000).
 - **Cifras de pruebas citables** (laptop, no extrapolables): módulo Odoo 288 pruebas, 0 fallos; unitarias del conector 174; `check_policy` 0 incumplimientos; Gitleaks 0 hallazgos;
-  Trivy en los volúmenes nuevos: ver `PROGRESO_D3.md` `[PENDIENTE D4: confirmar si Trivy se ejecutó en el despliegue distribuido]`.
+  Trivy en D4: ver `evidencia_D4/` (pipeline completo del 2026-12-04, 0 críticas con corrección).
 - **Secretos copiados a mano** (token del clip, clave del bot y CA públicas): sin cambios respecto a la viñeta anterior; la clave del bot caduca en <= 90 días.
+
+## Actualización D4 (VM): prueba con tres máquinas virtuales (2026-12-06)
+
+Evidencia: `evidencia_D4/oficina.md`, `evidencia_D4/pruebas_modulo_salida.txt` y la tanda B en `<raiz>/camaras/evidencia_D4/`. Datos sintéticos, tres VM QEMU/KVM en una sola laptop; no extrapolables.
+
+**Qué se probó (resumen).** Las 288 pruebas del módulo dentro de la VM oficina: 0 fallos. Punta a punta por la LAN con Frigate real en la VM de cámaras: incidencia con foto, clip abierto desde Odoo por HTTPS verificado, 169 accesos, 0 duplicados. Escaneo desde `intruso`: solo el proxy HTTPS de la oficina (38443) abierto, más SSH y LLMNR; Postgres y Odoo directo, cerrados. Servidor impostor con certificado autofirmado frente a Odoo: rechazado sin enviarle el token. Corte de 312 s con 250 eventos: 250/250, 0 duplicadas, vaciado en 38 s. Reloj de cámaras a +3, +10 y -10 min: 250/250, 0 duplicadas; solo con +10 min Odoo ajustó la hora del acceso a la suya. Corte de 30 min con 1000 eventos: 1000/1000, 0 duplicadas, vaciado en 107 s. Pipeline D4: Gitleaks 0 fugas; Semgrep detuvo dos consultas SQL concatenadas en las vistas de conteo (corregidas con `odoo.tools.SQL`) y quedan 67 MEDIA de `sudo()`, revisadas y confirmadas por el autor (`devsecops/politica/revision_sudo_d4.md`); sin imágenes propias para Trivy; 0 incumplimientos de política.
+
+**Límites de la prueba D4.**
+- Sin equipos físicos: tres VM en una laptop (corte de capa 2 en una NIC virtual; relojes de VM).
+- Sin GPU (Frigate corrió en CPU en la VM de cámaras) y sin cámara real.
+- Las VM exponen SSH y LLMNR (por la imagen Debian); no son parte del diseño.
+- La laptop anfitriona se suspendió unos 20 min durante una prueba, sin pérdida de eventos.
+- De la tanda A no se archivaron las salidas crudas.
+- No se probó la suplantación de la oficina frente al conector ni el salto de reloj hacia atrás en marcha.
+- Las imágenes de terceros (Odoo, postgres, Caddy) no se escanearon localmente.
+
+**Defectos hallados en D4, corregidos y verificados en las VM.**
+1. Tras recrear la base, un worker de Odoo daba 404: `scripts/odoo_db.sh` ahora reinicia Odoo (lado oficina).
+2. El reintento de fallidos perdía la foto (lado conector, corregido en cámaras).
+3. La alerta `silencio_available` sonaba siempre (lado conector, corregido en cámaras con `frigate/stats`).
 
 ## Límites heredados de mvp2 que aplican a la oficina
 

@@ -1,5 +1,11 @@
 # Guía D4: computadora «oficina» (para el Claude Code de esta computadora)
 
+> **Ejecutada el 2026-12-06 en VM; ver `evidencia_D4/`.** Tres VM Debian 12 (QEMU/KVM) en una laptop, datos sintéticos, no extrapolables.
+>
+> Lecciones prácticas que muestra la evidencia:
+> - Cargar `scripts/enlace.sh` (o usar `scripts/perfil.sh`) **antes** de `docker compose`, para que `docker compose` reciba las variables del enlace (`ENLACE`, `IP_OFICINA`, `IP_CAMARAS`).
+> - Reiniciar Odoo tras recrear la base ya lo hace `scripts/odoo_db.sh`; no hace falta hacerlo a mano.
+
 Esta computadora corre **solo la parte oficina** del sistema: Postgres, Odoo con el módulo `condo_incidencias` y Caddy.
 La otra computadora, la laptop «cámaras», corre Frigate, la webcam, MQTT y el conector. Los dos Claude no se hablan: **el usuario hace de puente**.
 Ejecuta **solo el paso que el usuario te pida** («haz el paso N»). Al terminar cada paso, anota el resultado en `evidencia_D4/oficina.md` y dile al usuario qué tiene que llevar a la otra computadora.

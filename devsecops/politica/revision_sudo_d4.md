@@ -3,7 +3,7 @@
 Semgrep (reglas locales de `devsecops/politica/semgrep/`) marca 67 usos de `sudo()` bajo `servicios/odoo/addons/condo_incidencias/` (nivel MEDIA; la
 política no los bloquea, pero exige revisión humana). Esta tabla la **propuso el agente que ejecutó el pipeline D4 a partir de la lectura del código**
 (no hubo auditor independiente en esta vuelta, a diferencia de `../mvp2/devsecops/politica/revision_sudo_fase2.md`). **La confirmación final de cada
-fila es del autor y no está dada**: «Justificado» es una propuesta, no una aprobación. Las líneas son las de la corrida del 2026-12-04 (commit base
+fila fue dada por el autor el 2026-12-06** (ver la línea final). Las líneas son las de la corrida del 2026-12-04 (commit base
 fb2e71a más la corrección de `acceso_conteo.py`); se mueven si el archivo cambia.
 
 Resumen de la propuesta: 61 «Justificado» y 6 «A revisar». Nota: los dos ALTA de `acceso_conteo.py` se corrigieron antes con `odoo.tools.SQL`; no figuran aquí.
@@ -82,7 +82,7 @@ programada del servidor; **compute/privado** = método con prefijo `_` no llamab
 | 66 | `models/orden_borrado.py:135` `_alerta_al_administrador`: administradores activos | Justificado | lectura del grupo para avisar; `.filtered("active")` |
 | 67 | `models/orden_borrado.py:240` `_fija_estado_final`: crea la transición | A revisar | parte de `reaplicar_desde_libro` (reaplicación tras restaurar copia); escribe la transición sin pasar por la tabla de estados: confirmar que solo lo alcanza el bot con el libro firmado |
 
-**Pendiente del autor:** confirmar o corregir cada fila, en especial las «A revisar». Ninguna se da por aprobada.
+**Revisión del autor:** confirmada el 2026-12-06 (ver la línea final).
 
 ## Verificación del auditor (2026-12-04)
 
@@ -96,4 +96,6 @@ Contraste de la propuesta con el código (lectura de las líneas citadas; las l�
 - Fila 43 (`_borra_evidencia_y_ordena`): además de descartar/archivar, la llama la purga por plazo de `conservacion.py:100`; sigue siendo método privado. Motivo corregido en sentido amplio, el veredicto no cambia.
 - Muestra de «Justificado» contrastada con el código sin discrepancias: filas 1, 3, 16, 20, 28, 30, 31, 39, 40, 46, 49, 54, 58 y 59.
 
-La confirmación final sigue siendo del autor.
+La confirmación final del autor consta abajo.
+
+Confirmado por el autor (Andrés Fidel Rada Rojas), 2026-12-06.
