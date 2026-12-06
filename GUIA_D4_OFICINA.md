@@ -43,6 +43,8 @@ scripts/odoo_db.sh --recrea-base-confirmo      # base condo_dist nueva, sin dato
 scripts/gen_bot_key.sh --copia-a /ruta/de/la/usb   # crea secrets/odoo_bot_api_key y deja una copia legible (0644) en la USB
 scripts/exporta_ca.sh /ruta/de/la/usb/oficina_root.crt
 ```
+`odoo_db.sh` termina REINICIANDO `condo_ofi_odoo` y esperando a que quede «healthy» (puede tardar ~1 min): sin ese reinicio un worker HTTP conservaba el registro viejo y respondía 404 en `/json/2/condo.*`. No lo interrumpas.
+
 Comprobar: `docker ps`. Deben estar `condo_ofi_postgres`, `condo_ofi_odoo` y `condo_ofi_proxy` en «healthy».
 `ss -ltn | grep 38443` debe mostrar **IP_OFICINA:38443**, nunca `0.0.0.0`.
 **Llevar a la laptop por USB:** `odoo_bot_api_key`, `odoo_bot_api_key.meta` y `oficina_root.crt`.

@@ -1,0 +1,4 @@
+# Pruebas del modulo en la VM oficina (odoo_db.sh --pruebas --bd condo_dist_pruebas), ultimas lineas; base desechable borrada despues
+INFO condo_dist_pruebas odoo.service.server: 288 post-tests in 83.35s, 74572 queries 
+INFO condo_dist_pruebas odoo.tests.stats: condo_incidencias: 356 tests 68.14s 74176 queries 
+INFO condo_dist_pruebas odoo.tests.result: 0 failed, 0 error(s) of 288 tests when loading database 'condo_dist_pruebas' 
