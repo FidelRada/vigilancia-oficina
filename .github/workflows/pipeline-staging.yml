@@ -1,0 +1,23 @@
+# Pipeline de STAGING (repo oficina): push y pull_request a `staging`.
+# Los controles verifican, no garantizan; el runner no levanta Frigate/GPU ni el stack.
+# Sin secretos y sin despliegue. Los pasos viven en pipeline-comun.yml.
+name: pipeline-staging
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comun:
+    uses: ./.github/workflows/pipeline-comun.yml
+    permissions:
+      contents: read
