@@ -4,6 +4,10 @@ Proyecto Compose `condo_ofi`. Contenedores: `condo_ofi_postgres`, `condo_ofi_odo
 Base de datos: **`condo_dist`** (nunca la `condo` de mvp2). Origen: copia sin historial de `Final/mvp2` (commit `c0b117f`). La otra mitad es el repo hermano `camaras`;
 el mapa y el orden de arranque están en `../README.md`. Cualquier cifra es «de una laptop; no extrapolable al servidor del condominio».
 
+
+## Estado (2026-12-06)
+Fases D0 a D5 hechas: separación, enlace HTTPS, pruebas D2 y D3 en una laptop, prueba D4 en tres VM (sin equipos físicos, sin GPU, sin cámara real; datos sintéticos, no extrapolables), pipeline DevSecOps y CI en GitHub Actions. Producción es `main`: exige PR y la aprobación humana en el entorno «produccion» (usada por primera vez en el PR n.º 2). El CD es manual con `devsecops/despliega.sh` y `rollback.sh`. Ver `LIMITES.md`, `RAMAS.md` y `evidencia_D4/`.
+
 ```
 conector (camaras) ==(1) HTTPS + clave API del bot==> condo_ofi_proxy -> Odoo -> Postgres
 Odoo (pide el clip) ==(2) HTTPS + token del clip==> proxy de camaras
