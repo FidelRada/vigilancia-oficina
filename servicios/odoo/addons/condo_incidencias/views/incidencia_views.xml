@@ -29,6 +29,7 @@
                 </group>
                 <group string="Evidencia" groups="condo_incidencias.condo_revisor,condo_incidencias.condo_consulta">
                     <field name="foto_url" widget="image_url" options="{'size': [320, 240]}" invisible="sin_foto"/>
+                    <field name="clip_url" widget="url" text="Ver clip" invisible="not clip_url"/>
                     <field name="sin_foto"/><field name="motivo_sin_foto"/><field name="tiene_clip"/>
                 </group>
                 <group string="Decision">

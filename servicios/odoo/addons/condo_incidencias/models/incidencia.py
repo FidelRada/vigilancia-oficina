@@ -89,6 +89,9 @@ class CondoIncidencia(models.Model):
     # T3.1: ya no hay campo binario calculado (foto_vista era la ruta alterna abierta, N2). Solo una URL al controlador con bitacora.
     foto_url = fields.Char("Foto (enlace)", compute="_compute_foto_url", compute_sudo=True,
                            groups="condo_incidencias.condo_revisor,condo_incidencias.condo_consulta")
+    # Enlace al controlador del clip (mismo control de acceso y bitacora que el acceso directo); sin el, el revisor no tenia como abrirlo.
+    clip_url = fields.Char("Clip", compute="_compute_clip_url",
+                           groups="condo_incidencias.condo_revisor,condo_incidencias.condo_consulta")
 
     _clave_unica = models.Constraint("UNIQUE (frigate_id, regla_id)", "clave_idempotencia_unica: ya existe (frigate_id, regla)")
 
@@ -117,6 +120,13 @@ class CondoIncidencia(models.Model):
         for r in self:
             ev = r.evidencia_ids.filtered(lambda e: e.tipo == "foto")[:1]
             r.foto_url = "/condo/evidencia/%d/foto" % ev.id if ev else False
+
+    @api.depends("tiene_clip", "estado")
+    def _compute_clip_url(self):
+        """Apunta al controlador /condo/evidencia/<id de la incidencia>/clip; descartada o archivada ya no tiene clip."""
+        for r in self:
+            vigente = r.tiene_clip and r.estado not in ("descartada", "archivada_sin_revisar")
+            r.clip_url = "/condo/evidencia/%d/clip" % r.id if vigente and r.id else False
 
     @api.constrains("estado", "vivienda_id")
     def _check_vivienda(self):
