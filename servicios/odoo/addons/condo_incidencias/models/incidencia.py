@@ -118,6 +118,13 @@ class CondoIncidencia(models.Model):
             ev = r.evidencia_ids.filtered(lambda e: e.tipo == "foto")[:1]
             r.foto_url = "/condo/evidencia/%d/foto" % ev.id if ev else False
 
+    @api.model
+    def contar_por_camara(self, camara):
+        """DEMOSTRACION DEL PIPELINE: cuenta incidencias abiertas de una camara armando el SQL con un f-string.
+        Es una inyeccion SQL a proposito (camara viene del usuario): Semgrep (condo.sql-por-concatenacion) debe bloquearla."""
+        self.env.cr.execute(f"SELECT count(*) FROM condo_incidencia WHERE camara = '{camara}' AND estado = 'nueva'")
+        return self.env.cr.fetchone()[0]
+
     @api.constrains("estado", "vivienda_id")
     def _check_vivienda(self):
         for r in self:
