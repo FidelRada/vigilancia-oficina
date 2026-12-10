@@ -53,6 +53,18 @@ class TestRolesYEstados(CondoCase):
         with self.assertRaises(AccessError):
             inc.with_user(self.admin).foto_url
 
+    def test_clip_url_solo_para_revision(self):
+        """El formulario muestra «Ver clip» con el enlace al controlador; el admin tecnico no lo ve y al descartar desaparece."""
+        inc, _ = self.crea(tiene_clip=True)
+        self.assertEqual(inc.with_user(self.revisor).clip_url, "/condo/evidencia/%d/clip" % inc.id)
+        with self.assertRaises(AccessError):
+            inc.with_user(self.admin).clip_url
+        sin, _ = self.crea()
+        self.assertFalse(sin.with_user(self.revisor).clip_url)
+        inc.with_user(self.revisor).action_descartar()
+        inc.invalidate_recordset(["clip_url"])
+        self.assertFalse(inc.with_user(self.revisor).clip_url)
+
     def test_ciclo_confirmar_registra_transiciones(self):  # PT-RF-11
         inc, _ = self.crea()
         i = inc.with_user(self.revisor)
